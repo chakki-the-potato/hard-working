@@ -3,7 +3,7 @@ title: "Blog Draft Bot"
 summary: "텔레그램 메시지 한 통이 30초 안에 GitHub Pages 블로그 본문으로 게시되는 모바일-only 자동 초안 작성 파이프라인"
 status: active
 period: "2026.04 ~"
-repoUrl: "https://github.com/chakki-the-potato/Hard_Working"
+repoUrl: "https://github.com/chakki-the-potato/hard-working"
 primaryCategory: works
 order: 2
 tags: ["Cloudflare Worker", "Claude Code", "Telegram"]

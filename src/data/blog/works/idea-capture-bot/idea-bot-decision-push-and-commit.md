@@ -5,7 +5,7 @@ pubDate: 2026-05-02T15:36:40+09:00
 category: works
 tags: ["Git", "Automation"]
 project: "idea-capture-bot"
-repoUrl: "https://github.com/chakki-the-potato/Hard_Working"
+repoUrl: "https://github.com/chakki-the-potato/hard-working"
 role: "Solo developer"
 period: "2026.04 ~"
 version: "v1.0"

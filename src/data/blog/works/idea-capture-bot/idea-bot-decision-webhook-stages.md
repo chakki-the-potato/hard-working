@@ -5,7 +5,7 @@ pubDate: 2026-05-02T15:36:50+09:00
 category: works
 tags: ["GitHub Actions", "Cloudflare Worker"]
 project: "idea-capture-bot"
-repoUrl: "https://github.com/chakki-the-potato/Hard_Working"
+repoUrl: "https://github.com/chakki-the-potato/hard-working"
 role: "Solo developer"
 period: "2026.04 ~"
 version: "v1.0"

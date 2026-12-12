@@ -5,7 +5,7 @@ pubDate: 2026-04-28T20:50:30+09:00
 category: works
 tags: ["Astro"]
 demoUrl: https://chakki-the-potato.github.io/Hard_Working/
-repoUrl: https://github.com/chakki-the-potato/Hard_Working
+repoUrl: https://github.com/chakki-the-potato/hard-working
 role: Solo developer
 period: 2026.04 ~
 version: "v1.0"

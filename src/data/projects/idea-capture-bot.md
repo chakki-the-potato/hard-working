@@ -3,7 +3,7 @@ title: "Idea Capture Bot"
 summary: "폰의 텔레그램 봇에 메모를 던지면 30초~1분 안에 GitHub Pages 블로그 /ideas/ 섹션에 자동 게시되는 개인 자동화 시스템"
 status: active
 period: "2026.04 ~"
-repoUrl: "https://github.com/chakki-the-potato/Hard_Working"
+repoUrl: "https://github.com/chakki-the-potato/hard-working"
 primaryCategory: works
 order: 1
 tags: ["Cloudflare Worker", "Claude Code", "Telegram"]

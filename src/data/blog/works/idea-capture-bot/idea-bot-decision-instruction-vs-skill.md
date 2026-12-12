@@ -5,7 +5,7 @@ pubDate: 2026-05-02T15:36:20+09:00
 category: works
 tags: ["Claude Code", "Documentation"]
 project: "idea-capture-bot"
-repoUrl: "https://github.com/chakki-the-potato/Hard_Working"
+repoUrl: "https://github.com/chakki-the-potato/hard-working"
 role: "Solo developer"
 period: "2026.04 ~"
 version: "v1.0"
