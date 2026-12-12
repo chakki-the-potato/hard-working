@@ -6,6 +6,7 @@ import { requireAdminSession } from "@/lib/auth/require-admin";
 import { buildContentImportSnapshot } from "@/lib/content/content-snapshot";
 import {
   CONTENT_IMPORT_PRODUCTION_LOCK_MESSAGE,
+  resolveContentImportEnvironment,
   runContentImportWithPolicy,
 } from "@/lib/content/import-policy";
 import type {
@@ -104,7 +105,7 @@ export async function runContentImportAction(
   try {
     const execution = await runContentImportWithPolicy(
       mode,
-      process.env.VERCEL_ENV,
+      resolveContentImportEnvironment(),
       () => executeImport(mode === "dry-run"),
     );
 

@@ -7,8 +7,6 @@ export const FEATURED_POST_COUNT = 3;
 
 export function getSiteUrl(): URL {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const value = configuredUrl ?? (vercelUrl ? `https://${vercelUrl}` : null);
 
-  return new URL(value ?? "http://localhost:3000");
+  return new URL(configuredUrl ?? "http://localhost:3000");
 }

@@ -10,6 +10,8 @@ function escapeXml(value: string): string {
     .replaceAll("'", "&apos;");
 }
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const siteUrl = getSiteUrl();
   const posts = await listPublishedPosts();

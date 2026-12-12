@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cf": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "start": "next start",
     "test:content-editor": "node --test tests/content-editor-validation.test.mjs",
     "test:import-policy": "node --test tests/content-import-policy.test.mjs",
@@ -18,17 +22,19 @@
     "@supabase/supabase-js": "2.111.0",
     "fuse.js": "^7.0.0",
     "gray-matter": "4.0.3",
-    "next": "16.2.12",
+    "next": "16.5.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
     "@playwright/test": "1.61.0",
     "@types/node": "26.1.2",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "^4.173.1"
   }
 }

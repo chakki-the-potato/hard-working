@@ -17,6 +17,8 @@ type SiteLayoutProps = Readonly<{
   writer: ReactNode;
 }>;
 
+export const dynamic = "force-dynamic";
+
 export default function SiteLayout({ children, writer }: SiteLayoutProps) {
   return (
     <PublicShell>

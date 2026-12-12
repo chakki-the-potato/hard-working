@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { buildContentImportSnapshot } from "@/lib/content/content-snapshot";
-import { getContentImportControls } from "@/lib/content/import-policy";
+import {
+  getContentImportControls,
+  resolveContentImportEnvironment,
+} from "@/lib/content/import-policy";
 import { ContentImportForm } from "../_components/content-import-form";
 
 export const metadata: Metadata = {
@@ -13,7 +16,9 @@ export const dynamic = "force-dynamic";
 
 export default async function ContentImportPage() {
   await requireAdminSession();
-  const { allowApply } = getContentImportControls(process.env.VERCEL_ENV);
+  const { allowApply } = getContentImportControls(
+    resolveContentImportEnvironment(),
+  );
   const snapshot = await buildContentImportSnapshot();
   const counts = snapshot.items.reduce(
     (result, item) => ({

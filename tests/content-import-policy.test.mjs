@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getContentImportControls,
+  resolveContentImportEnvironment,
   runContentImportWithPolicy,
 } from "../src/lib/content/import-policy.ts";
 
@@ -52,4 +53,27 @@ test("production controls keep dry-run and remove apply", () => {
     allowDryRun: true,
     allowApply: true,
   });
+});
+
+test("resolveContentImportEnvironment prefers APP_ENV then VERCEL_ENV then NODE_ENV", () => {
+  assert.equal(
+    resolveContentImportEnvironment({
+      APP_ENV: "preview",
+      VERCEL_ENV: "production",
+      NODE_ENV: "production",
+    }),
+    "preview",
+  );
+  assert.equal(
+    resolveContentImportEnvironment({
+      NODE_ENV: "production",
+    }),
+    "production",
+  );
+  assert.equal(
+    resolveContentImportEnvironment({
+      NODE_ENV: "development",
+    }),
+    "development",
+  );
 });

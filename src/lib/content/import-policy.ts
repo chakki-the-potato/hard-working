@@ -7,23 +7,35 @@ type ContentImportPolicyResult<T> =
   | Readonly<{ status: "blocked" }>
   | Readonly<{ status: "executed"; value: T }>;
 
+type ImportEnvironmentSource = Readonly<{
+  APP_ENV?: string;
+  VERCEL_ENV?: string;
+  NODE_ENV?: string;
+}>;
+
+export function resolveContentImportEnvironment(
+  env: ImportEnvironmentSource = process.env,
+): string | undefined {
+  return env.APP_ENV || env.VERCEL_ENV || env.NODE_ENV;
+}
+
 export function getContentImportControls(
-  vercelEnvironment: string | undefined,
+  environment: string | undefined,
 ): Readonly<{ allowDryRun: true; allowApply: boolean }> {
   return {
     allowDryRun: true,
-    allowApply: vercelEnvironment !== "production",
+    allowApply: environment !== "production",
   };
 }
 
 export async function runContentImportWithPolicy<T>(
   mode: ContentImportMode,
-  vercelEnvironment: string | undefined,
+  environment: string | undefined,
   execute: () => Promise<T>,
 ): Promise<ContentImportPolicyResult<T>> {
   if (
     mode === "apply" &&
-    !getContentImportControls(vercelEnvironment).allowApply
+    !getContentImportControls(environment).allowApply
   ) {
     return { status: "blocked" };
   }
