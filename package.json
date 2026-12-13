@@ -12,14 +12,14 @@
     "start": "next start",
     "test:content-editor": "node --test tests/content-editor-validation.test.mjs",
     "test:import-policy": "node --test tests/content-import-policy.test.mjs",
+    "test:auth-storage": "node --test tests/auth-and-storage.test.mjs",
+    "admin:password": "node scripts/set-admin-password.mjs",
     "test:e2e": "playwright test",
     "test:e2e:parity": "playwright test tests/e2e/public-visual-smoke.spec.ts",
     "typecheck:next": "node -e \"require('node:fs').rmSync('.next/dev/types', { recursive: true, force: true })\" && next typegen && tsc --noEmit -p tsconfig.next.json"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.2.8",
-    "@supabase/ssr": "0.12.4",
-    "@supabase/supabase-js": "2.111.0",
     "fuse.js": "^7.0.0",
     "gray-matter": "4.0.3",
     "next": "16.5.1",

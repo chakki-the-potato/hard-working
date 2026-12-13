@@ -34,7 +34,7 @@ export default async function HypothesesPage({
     getOptionalAdminSession(),
   ]);
   const drafts = adminSession
-    ? (await listAdminHypotheses(adminSession.supabase)).filter(
+    ? (await listAdminHypotheses(adminSession.db)).filter(
         (hypothesis) => hypothesis.visibility === "private",
       )
     : [];

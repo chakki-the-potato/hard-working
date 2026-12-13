@@ -1,101 +1,52 @@
-import type { StorageError } from "@supabase/storage-js";
-import type { ServerSupabaseClient } from "@/lib/auth/require-admin";
+export const ASSET_CHUNK_SIZE_BYTES = 512 * 1024; // 512KB per D1 blob row
 
-const MAX_REMOVE_ATTEMPTS = 3;
-const INITIAL_RETRY_DELAY_MS = 200;
-const MAX_OBJECTS_PER_REMOVE = 1000;
+export function getContentAssetPublicUrl(storagePath: string): string {
+  const encodedPath = storagePath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  return `/api/assets/${encodedPath}`;
+}
 
-export type StorageObjectIdentity = Readonly<{
-  bucketId: string;
-  storagePath: string;
-}>;
+export function splitBufferIntoChunks(
+  bytes: Uint8Array,
+): readonly Uint8Array[] {
+  if (bytes.byteLength === 0) {
+    return [];
+  }
 
-export type StorageCleanupFailure = Readonly<{
-  bucketId: string;
-  storagePaths: readonly string[];
-  error: StorageError;
-}>;
+  const chunks: Uint8Array[] = [];
+  for (
+    let offset = 0;
+    offset < bytes.byteLength;
+    offset += ASSET_CHUNK_SIZE_BYTES
+  ) {
+    chunks.push(bytes.subarray(offset, offset + ASSET_CHUNK_SIZE_BYTES));
+  }
+  return chunks;
+}
 
-async function wait(delayMs: number): Promise<void> {
-  await new Promise((resolve) => {
-    setTimeout(resolve, delayMs);
+export function concatAssetChunks(
+  rawChunks: readonly (ArrayBuffer | Uint8Array | readonly number[])[],
+): Uint8Array {
+  const arrays = rawChunks.map((chunk) => {
+    if (chunk instanceof Uint8Array) {
+      return chunk;
+    }
+    if (chunk instanceof ArrayBuffer) {
+      return new Uint8Array(chunk);
+    }
+    return new Uint8Array(chunk);
   });
-}
 
-async function removeChunk(
-  supabase: ServerSupabaseClient,
-  bucketId: string,
-  storagePaths: readonly string[],
-): Promise<StorageCleanupFailure | null> {
-  let lastError: StorageError | null = null;
+  const totalLength = arrays.reduce((sum, arr) => sum + arr.byteLength, 0);
+  const combined = new Uint8Array(totalLength);
+  let offset = 0;
 
-  for (let attempt = 1; attempt <= MAX_REMOVE_ATTEMPTS; attempt += 1) {
-    const { error } = await supabase.storage
-      .from(bucketId)
-      .remove([...storagePaths]);
-
-    if (!error) {
-      return null;
-    }
-
-    lastError = error;
-
-    if (attempt < MAX_REMOVE_ATTEMPTS) {
-      console.warn("Supabase Storage removal failed; retrying", {
-        operation: "remove content assets",
-        bucketId,
-        storagePaths,
-        attempt,
-        message: error.message,
-        statusCode: error.statusCode,
-      });
-      await wait(INITIAL_RETRY_DELAY_MS * 2 ** (attempt - 1));
-    }
+  for (const arr of arrays) {
+    combined.set(arr, offset);
+    offset += arr.byteLength;
   }
 
-  if (!lastError) {
-    throw new Error("Storage removal failed without an error response");
-  }
-
-  return {
-    bucketId,
-    storagePaths,
-    error: lastError,
-  };
-}
-
-export async function removeStorageObjects(
-  supabase: ServerSupabaseClient,
-  objects: readonly StorageObjectIdentity[],
-): Promise<readonly StorageCleanupFailure[]> {
-  const pathsByBucket = new Map<string, string[]>();
-
-  for (const object of objects) {
-    const paths = pathsByBucket.get(object.bucketId) ?? [];
-    paths.push(object.storagePath);
-    pathsByBucket.set(object.bucketId, paths);
-  }
-
-  const removals: Promise<StorageCleanupFailure | null>[] = [];
-
-  for (const [bucketId, storagePaths] of pathsByBucket) {
-    for (
-      let offset = 0;
-      offset < storagePaths.length;
-      offset += MAX_OBJECTS_PER_REMOVE
-    ) {
-      removals.push(
-        removeChunk(
-          supabase,
-          bucketId,
-          storagePaths.slice(offset, offset + MAX_OBJECTS_PER_REMOVE),
-        ),
-      );
-    }
-  }
-
-  const results = await Promise.all(removals);
-  return results.filter(
-    (result): result is StorageCleanupFailure => result !== null,
-  );
+  return combined;
 }

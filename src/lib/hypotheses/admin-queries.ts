@@ -1,27 +1,32 @@
-import type { PostgrestError } from "@supabase/supabase-js";
-import type { ServerSupabaseClient } from "@/lib/auth/require-admin";
 import type {
   CategoryOption,
   ContentOption,
   HypothesisActivity,
+  HypothesisAdminOptions,
   HypothesisDecision,
   HypothesisDetail,
   HypothesisEvidence,
   HypothesisListItem,
+  HypothesisParentRelation,
   HypothesisPublicationJson,
-  HypothesisAdminOptions,
   TagOption,
 } from "@/lib/hypotheses/admin-types";
-
-const MAX_QUERY_ATTEMPTS = 3;
-const INITIAL_RETRY_DELAY_MS = 200;
-
-type QueryResult<T> = Readonly<{ data: T | null; error: PostgrestError | null }>;
+import { buildHypothesisProjection } from "@/lib/hypotheses/projection";
 
 type CategoryRow = Readonly<{ id: string; name: string; slug: string }>;
 type TagRow = Readonly<{ id: string; name: string; slug: string }>;
-type ContentItemRow = Readonly<{ id: string; kind: "post" | "idea" | "project"; slug: string; path: string }>;
-type ContentVersionRow = Readonly<{ content_item_id: string; state: "draft" | "published"; title: string; updated_at: string }>;
+type ContentItemRow = Readonly<{
+  id: string;
+  kind: "post" | "idea" | "project";
+  slug: string;
+  path: string;
+}>;
+type ContentVersionRow = Readonly<{
+  content_item_id: string;
+  state: "draft" | "published";
+  title: string;
+  updated_at: string;
+}>;
 type HypothesisRow = Readonly<{
   id: string;
   slug: string;
@@ -77,60 +82,10 @@ type DecisionRow = Readonly<{
   reasoning: string;
   confidence_after: number | null;
   failure_type: string | null;
-  is_current: boolean;
+  is_current: number;
   decided_at: string;
   created_at: string;
 }>;
-
-async function wait(delayMs: number): Promise<void> {
-  await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
-}
-
-export async function runHypothesisAdminQueryWithRetry<T>(
-  operation: () => PromiseLike<QueryResult<T>>,
-  operationName: string,
-): Promise<T> {
-  let lastError: PostgrestError | null = null;
-  for (let attempt = 1; attempt <= MAX_QUERY_ATTEMPTS; attempt += 1) {
-    const { data, error } = await operation();
-    if (!error && data !== null) return data;
-    lastError = error;
-    if (attempt < MAX_QUERY_ATTEMPTS) {
-      console.warn("Supabase hypothesis query failed; retrying", {
-        operation: operationName,
-        attempt,
-        code: error?.code ?? "missing_data",
-        details: error?.details ?? null,
-        hint: error?.hint ?? null,
-      });
-      await wait(INITIAL_RETRY_DELAY_MS * 2 ** (attempt - 1));
-    }
-  }
-  throw new Error(`Supabase hypothesis query failed: ${operationName}`, lastError ? { cause: lastError } : undefined);
-}
-
-async function runNullableHypothesisAdminQueryWithRetry<T>(
-  operation: () => PromiseLike<QueryResult<T>>,
-  operationName: string,
-): Promise<T | null> {
-  let lastError: PostgrestError | null = null;
-  for (let attempt = 1; attempt <= MAX_QUERY_ATTEMPTS; attempt += 1) {
-    const { data, error } = await operation();
-    if (!error) return data;
-    lastError = error;
-    if (attempt < MAX_QUERY_ATTEMPTS) {
-      console.warn("Supabase hypothesis query failed; retrying", {
-        operation: operationName,
-        attempt,
-        code: error.code,
-        details: error.details,
-        hint: error.hint,
-      });
-      await wait(INITIAL_RETRY_DELAY_MS * 2 ** (attempt - 1));
-    }
-  }
-  throw new Error(`Supabase hypothesis query failed: ${operationName}`, { cause: lastError });
-}
 
 function toCategoryOption(row: CategoryRow): CategoryOption {
   return { id: row.id, name: row.name, slug: row.slug };
@@ -147,7 +102,12 @@ function toContentOptions(
   const titleByItem = new Map<string, ContentVersionRow>();
   for (const version of versions) {
     const current = titleByItem.get(version.content_item_id);
-    if (!current || (current.state === "published" && version.state === "draft") || (current.state === version.state && current.updated_at < version.updated_at)) {
+    if (
+      !current ||
+      (current.state === "published" && version.state === "draft") ||
+      (current.state === version.state &&
+        current.updated_at < version.updated_at)
+    ) {
       titleByItem.set(version.content_item_id, version);
     }
   }
@@ -161,73 +121,88 @@ function toContentOptions(
 }
 
 async function listContentOptions(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
 ): Promise<readonly ContentOption[]> {
-  const [items, versions] = await Promise.all([
-    runHypothesisAdminQueryWithRetry(
-      () => supabase.from("content_items").select("id, kind, slug, path").in("kind", ["post", "idea", "project"]).returns<ContentItemRow[]>(),
-      "list hypothesis content items",
-    ),
-    runHypothesisAdminQueryWithRetry(
-      () => supabase.from("content_versions").select("content_item_id, state, title, updated_at").in("state", ["draft", "published"]).returns<ContentVersionRow[]>(),
-      "list hypothesis content titles",
-    ),
+  const [itemsRes, versionsRes] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, kind, slug, path
+         FROM content_items
+         WHERE kind IN ('post', 'idea', 'project')`,
+      )
+      .all<ContentItemRow>(),
+    db
+      .prepare(
+        `SELECT content_item_id, state, title, updated_at
+         FROM content_versions
+         WHERE state IN ('draft', 'published')`,
+      )
+      .all<ContentVersionRow>(),
   ]);
-  return toContentOptions(items, versions);
+
+  return toContentOptions(itemsRes.results ?? [], versionsRes.results ?? []);
 }
 
 export async function listHypothesisAdminOptions(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
 ): Promise<HypothesisAdminOptions> {
-  const [categories, tags, content] = await Promise.all([
-    runHypothesisAdminQueryWithRetry(
-      () => supabase.from("categories").select("id, name, slug").order("sort_order", { ascending: true }).returns<CategoryRow[]>(),
-      "list hypothesis categories",
-    ),
-    runHypothesisAdminQueryWithRetry(
-      () => supabase.from("tags").select("id, name, slug").order("name", { ascending: true }).returns<TagRow[]>(),
-      "list hypothesis tags",
-    ),
-    listContentOptions(supabase),
+  const [categoriesRes, tagsRes, content] = await Promise.all([
+    db
+      .prepare(`SELECT id, name, slug FROM categories ORDER BY sort_order ASC`)
+      .all<CategoryRow>(),
+    db
+      .prepare(`SELECT id, name, slug FROM tags ORDER BY name ASC`)
+      .all<TagRow>(),
+    listContentOptions(db),
   ]);
+
   return {
-    categories: categories.map(toCategoryOption),
-    tags: tags.map(toTagOption),
+    categories: (categoriesRes.results ?? []).map(toCategoryOption),
+    tags: (tagsRes.results ?? []).map(toTagOption),
     projects: content.filter((item) => item.kind === "project"),
     relatedContent: content,
   };
 }
 
 export async function listAdminHypotheses(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
 ): Promise<readonly HypothesisListItem[]> {
-  const [hypotheses, categories, content] = await Promise.all([
-    runHypothesisAdminQueryWithRetry(
-      () => supabase.from("hypotheses").select("id, slug, project_item_id, category_id, statement, status, visibility, review_due_at, updated_at").order("updated_at", { ascending: false }).returns<HypothesisRow[]>(),
-      "list admin hypotheses",
-    ),
-    runHypothesisAdminQueryWithRetry(
-      () => supabase.from("categories").select("id, name, slug").returns<CategoryRow[]>(),
-      "list hypothesis list categories",
-    ),
-    listContentOptions(supabase),
+  const [hypothesesRes, categoriesRes, content] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, slug, project_item_id, category_id, statement,
+                status, visibility, review_due_at, updated_at
+         FROM hypotheses
+         ORDER BY updated_at DESC`,
+      )
+      .all<HypothesisRow>(),
+    db.prepare(`SELECT id, name, slug FROM categories`).all<CategoryRow>(),
+    listContentOptions(db),
   ]);
-  const categoryById = new Map(categories.map((category) => [category.id, toCategoryOption(category)]));
+
+  const categoryById = new Map(
+    (categoriesRes.results ?? []).map((cat) => [cat.id, toCategoryOption(cat)]),
+  );
   const contentById = new Map(content.map((item) => [item.id, item]));
-  return hypotheses.flatMap((hypothesis) => {
+
+  return (hypothesesRes.results ?? []).flatMap((hypothesis) => {
     const category = categoryById.get(hypothesis.category_id);
     if (!category) return [];
-    return [{
-      id: hypothesis.id,
-      slug: hypothesis.slug,
-      statement: hypothesis.statement,
-      category,
-      project: hypothesis.project_item_id ? contentById.get(hypothesis.project_item_id) ?? null : null,
-      status: hypothesis.status as HypothesisListItem["status"],
-      visibility: hypothesis.visibility as HypothesisListItem["visibility"],
-      reviewDueAt: hypothesis.review_due_at,
-      updatedAt: hypothesis.updated_at,
-    }];
+    return [
+      {
+        id: hypothesis.id,
+        slug: hypothesis.slug,
+        statement: hypothesis.statement,
+        category,
+        project: hypothesis.project_item_id
+          ? (contentById.get(hypothesis.project_item_id) ?? null)
+          : null,
+        status: hypothesis.status as HypothesisListItem["status"],
+        visibility: hypothesis.visibility as HypothesisListItem["visibility"],
+        reviewDueAt: hypothesis.review_due_at,
+        updatedAt: hypothesis.updated_at,
+      },
+    ];
   });
 }
 
@@ -252,48 +227,116 @@ function toDecision(row: DecisionRow): HypothesisDecision {
     reasoning: row.reasoning,
     confidenceAfter: row.confidence_after,
     failureType: row.failure_type as HypothesisDecision["failureType"],
-    isCurrent: row.is_current,
+    isCurrent: row.is_current === 1,
     decidedAt: row.decided_at,
     createdAt: row.created_at,
   };
 }
 
 export async function getAdminHypothesisDetail(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
   hypothesisId: string,
 ): Promise<HypothesisDetail | null> {
-  const hypothesisResult = await runNullableHypothesisAdminQueryWithRetry(
-    () => supabase.from("hypotheses").select("id, slug, project_item_id, category_id, parent_hypothesis_id, parent_relation, statement, rationale, success_criteria, measurement_plan, status, visibility, public_summary, confidence_before, started_at, review_due_at, concluded_at, published_at, created_at, updated_at").eq("id", hypothesisId).maybeSingle().returns<HypothesisRow>(),
-    "get admin hypothesis",
-  );
-  if (!hypothesisResult) return null;
-  const [categories, tags, hypothesisTags, activities, decisions, content] = await Promise.all([
-    runHypothesisAdminQueryWithRetry(() => supabase.from("categories").select("id, name, slug").eq("id", hypothesisResult.category_id).returns<CategoryRow[]>(), "get hypothesis category"),
-    runHypothesisAdminQueryWithRetry(() => supabase.from("tags").select("id, name, slug").returns<TagRow[]>(), "get hypothesis tags"),
-    runHypothesisAdminQueryWithRetry(() => supabase.from("hypothesis_tags").select("tag_id, sort_order").eq("hypothesis_id", hypothesisId).order("sort_order", { ascending: true }).returns<HypothesisTagRow[]>(), "get hypothesis tag links"),
-    runHypothesisAdminQueryWithRetry(() => supabase.from("hypothesis_activities").select("id, hypothesis_id, related_content_item_id, activity_type, title, description, started_at, completed_at, published_at, created_at, updated_at").eq("hypothesis_id", hypothesisId).order("started_at", { ascending: false }).returns<ActivityRow[]>(), "get hypothesis activities"),
-    runHypothesisAdminQueryWithRetry(() => supabase.from("hypothesis_decisions").select("id, hypothesis_id, verdict, reasoning, confidence_after, failure_type, is_current, decided_at, created_at").eq("hypothesis_id", hypothesisId).order("decided_at", { ascending: false }).returns<DecisionRow[]>(), "get hypothesis decisions"),
-    listContentOptions(supabase),
+  const hypothesisResult = await db
+    .prepare(
+      `SELECT id, slug, project_item_id, category_id, parent_hypothesis_id,
+              parent_relation, statement, rationale, success_criteria,
+              measurement_plan, status, visibility, public_summary,
+              confidence_before, started_at, review_due_at, concluded_at,
+              published_at, created_at, updated_at
+       FROM hypotheses
+       WHERE id = ?
+       LIMIT 1`,
+    )
+    .bind(hypothesisId)
+    .first<HypothesisRow>();
+
+  if (!hypothesisResult) {
+    return null;
+  }
+
+  const [
+    categoryRow,
+    tagsRes,
+    hypothesisTagsRes,
+    activitiesRes,
+    evidenceRes,
+    decisionsRes,
+    content,
+  ] = await Promise.all([
+    db
+      .prepare(`SELECT id, name, slug FROM categories WHERE id = ? LIMIT 1`)
+      .bind(hypothesisResult.category_id)
+      .first<CategoryRow>(),
+    db.prepare(`SELECT id, name, slug FROM tags`).all<TagRow>(),
+    db
+      .prepare(
+        `SELECT tag_id, sort_order
+         FROM hypothesis_tags
+         WHERE hypothesis_id = ?
+         ORDER BY sort_order ASC`,
+      )
+      .bind(hypothesisId)
+      .all<HypothesisTagRow>(),
+    db
+      .prepare(
+        `SELECT id, hypothesis_id, related_content_item_id, activity_type,
+                title, description, started_at, completed_at, published_at,
+                created_at, updated_at
+         FROM hypothesis_activities
+         WHERE hypothesis_id = ?
+         ORDER BY started_at DESC`,
+      )
+      .bind(hypothesisId)
+      .all<ActivityRow>(),
+    db
+      .prepare(
+        `SELECT e.id, e.activity_id, e.evidence_type, e.summary,
+                e.details_markdown, e.source_url, e.observed_at, e.published_at,
+                e.created_at, e.updated_at
+         FROM hypothesis_evidence e
+         INNER JOIN hypothesis_activities a ON a.id = e.activity_id
+         WHERE a.hypothesis_id = ?
+         ORDER BY e.observed_at DESC`,
+      )
+      .bind(hypothesisId)
+      .all<EvidenceRow>(),
+    db
+      .prepare(
+        `SELECT id, hypothesis_id, verdict, reasoning, confidence_after,
+                failure_type, is_current, decided_at, created_at
+         FROM hypothesis_decisions
+         WHERE hypothesis_id = ?
+         ORDER BY decided_at DESC`,
+      )
+      .bind(hypothesisId)
+      .all<DecisionRow>(),
+    listContentOptions(db),
   ]);
-  const category = categories[0];
-  if (!category) throw new Error("Hypothesis category is missing");
-  const evidence = activities.length === 0
-    ? []
-    : await runHypothesisAdminQueryWithRetry(
-        () => supabase.from("hypothesis_evidence").select("id, activity_id, evidence_type, summary, details_markdown, source_url, observed_at, published_at, created_at, updated_at").in("activity_id", activities.map((activity) => activity.id)).order("observed_at", { ascending: false }).returns<EvidenceRow[]>(),
-        "get hypothesis evidence",
-      );
+
+  if (!categoryRow) {
+    throw new Error("Hypothesis category is missing");
+  }
+
   const evidenceByActivity = new Map<string, HypothesisEvidence[]>();
-  for (const item of evidence) {
+  for (const item of evidenceRes.results ?? []) {
     const entries = evidenceByActivity.get(item.activity_id) ?? [];
     entries.push(toEvidence(item));
     evidenceByActivity.set(item.activity_id, entries);
   }
-  const tagById = new Map(tags.map((tag) => [tag.id, toTagOption(tag)]));
+
+  const tagById = new Map(
+    (tagsRes.results ?? []).map((tag) => [tag.id, toTagOption(tag)]),
+  );
   const contentById = new Map(content.map((item) => [item.id, item]));
-  const mappedActivities: readonly HypothesisActivity[] = activities.map((activity) => ({
+
+  const mappedActivities: readonly HypothesisActivity[] = (
+    activitiesRes.results ?? []
+  ).map((activity) => ({
     id: activity.id,
-    relatedContent: activity.related_content_item_id ? contentById.get(activity.related_content_item_id) ?? null : null,
+    relatedContent: activity.related_content_item_id
+      ? (contentById.get(activity.related_content_item_id) ?? null)
+      : null,
     activityType: activity.activity_type as HypothesisActivity["activityType"],
     title: activity.title,
     description: activity.description,
@@ -304,14 +347,22 @@ export async function getAdminHypothesisDetail(
     updatedAt: activity.updated_at,
     evidence: evidenceByActivity.get(activity.id) ?? [],
   }));
+
   return {
     id: hypothesisResult.id,
     slug: hypothesisResult.slug,
-    project: hypothesisResult.project_item_id ? contentById.get(hypothesisResult.project_item_id) ?? null : null,
-    category: toCategoryOption(category),
-    parent: hypothesisResult.parent_hypothesis_id && hypothesisResult.parent_relation
-      ? { id: hypothesisResult.parent_hypothesis_id, relation: hypothesisResult.parent_relation as HypothesisDetail["parent"] extends infer T ? T extends Readonly<{ relation: infer R }> ? R : never : never }
+    project: hypothesisResult.project_item_id
+      ? (contentById.get(hypothesisResult.project_item_id) ?? null)
       : null,
+    category: toCategoryOption(categoryRow),
+    parent:
+      hypothesisResult.parent_hypothesis_id && hypothesisResult.parent_relation
+        ? {
+            id: hypothesisResult.parent_hypothesis_id,
+            relation:
+              hypothesisResult.parent_relation as HypothesisParentRelation,
+          }
+        : null,
     statement: hypothesisResult.statement,
     rationale: hypothesisResult.rationale,
     successCriteria: hypothesisResult.success_criteria,
@@ -326,30 +377,22 @@ export async function getAdminHypothesisDetail(
     publishedAt: hypothesisResult.published_at,
     createdAt: hypothesisResult.created_at,
     updatedAt: hypothesisResult.updated_at,
-    tags: hypothesisTags.flatMap((entry) => {
+    tags: (hypothesisTagsRes.results ?? []).flatMap((entry) => {
       const tag = tagById.get(entry.tag_id);
       return tag ? [tag] : [];
     }),
     activities: mappedActivities,
-    decisions: decisions.map(toDecision),
+    decisions: (decisionsRes.results ?? []).map(toDecision),
   };
 }
 
-function isPublicationJson(value: unknown): value is HypothesisPublicationJson {
-  if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") return true;
-  if (Array.isArray(value)) return value.every(isPublicationJson);
-  if (typeof value !== "object") return false;
-  return Object.values(value).every(isPublicationJson);
-}
-
 export async function previewHypothesisPublication(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
   hypothesisId: string,
 ): Promise<HypothesisPublicationJson> {
-  const preview = await runHypothesisAdminQueryWithRetry(
-    () => supabase.rpc("preview_hypothesis_publication", { p_hypothesis_id: hypothesisId }).returns<unknown>(),
-    "preview hypothesis publication",
-  );
-  if (!isPublicationJson(preview)) throw new Error("Hypothesis publication preview returned invalid JSON");
-  return preview;
+  const projection = await buildHypothesisProjection(db, hypothesisId, true);
+  if (!projection) {
+    throw new Error("Hypothesis does not exist");
+  }
+  return projection as unknown as HypothesisPublicationJson;
 }

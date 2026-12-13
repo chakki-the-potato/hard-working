@@ -1,30 +1,22 @@
-import type { User } from "@supabase/supabase-js";
 import { hasAdminRole } from "@/lib/auth/admin";
-import type { ServerSupabaseClient } from "@/lib/auth/require-admin";
-import { createClient } from "@/lib/supabase/server";
+import type { AdminSession } from "@/lib/auth/require-admin";
+import { getAuthenticatedAdmin } from "@/lib/auth/session";
+import { getDb } from "@/lib/db/d1";
 
-type OptionalAdminSession = Readonly<{
-  supabase: ServerSupabaseClient;
-  user: User;
-}>;
+export async function getOptionalAdminSession(): Promise<AdminSession | null> {
+  try {
+    const user = await getAuthenticatedAdmin();
+    if (!user || !hasAdminRole(user)) {
+      return null;
+    }
 
-export async function getOptionalAdminSession(): Promise<OptionalAdminSession | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error && error.name !== "AuthSessionMissingError") {
-    console.warn("Supabase optional admin lookup failed", {
+    const db = await getDb();
+    return { db, user };
+  } catch (error) {
+    console.warn("Optional admin session lookup failed", {
       operation: "get optional admin session",
-      code: error.code,
-      status: error.status,
-      message: error.message,
+      message: error instanceof Error ? error.message : String(error),
     });
-
     return null;
   }
-
-  return user && hasAdminRole(user) ? { supabase, user } : null;
 }

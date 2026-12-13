@@ -8,7 +8,7 @@ import {
   parseAssetIdentity,
   parseUploadAssetFormData,
 } from "@/lib/content/admin-asset-validation";
-import { removeStorageObjects } from "@/lib/content/admin-storage";
+import { splitBufferIntoChunks } from "@/lib/content/admin-storage";
 import type { AdminMutationActionState } from "@/lib/content/admin-types";
 import {
   getEditorFormPath,
@@ -22,26 +22,7 @@ type ContentItemIdentityRow = Readonly<{
 
 type ContentAssetIdentityRow = Readonly<{
   id: string;
-  bucket_id: string;
-  storage_path: string;
 }>;
-
-function logStorageCleanupFailures(
-  operation: string,
-  itemId: string,
-  failures: Awaited<ReturnType<typeof removeStorageObjects>>,
-): void {
-  for (const failure of failures) {
-    console.error("Supabase Storage cleanup failed", {
-      operation,
-      itemId,
-      bucketId: failure.bucketId,
-      storagePaths: failure.storagePaths,
-      message: failure.error.message,
-      statusCode: failure.error.statusCode,
-    });
-  }
-}
 
 export async function uploadAssetAction(
   _previousState: AdminMutationActionState,
@@ -62,92 +43,73 @@ export async function uploadAssetAction(
   }
 
   const { itemId, altText, file, storagePath } = parsed.input;
-  const { supabase, user } = await requireAdminSession(
+  const { db, user } = await requireAdminSession(
     getEditorFormPath(destination, itemId),
   );
-  const { data: items, error: itemError } = await supabase
-    .from("content_items")
-    .select("id")
-    .eq("id", itemId)
-    .eq("kind", "post")
-    .limit(1)
-    .returns<ContentItemIdentityRow[]>();
 
-  if (itemError || !items?.[0]) {
-    console.error("Supabase asset parent lookup failed", {
-      operation: "upload content asset",
-      itemId,
-      code: itemError?.code ?? "missing_item",
-      details: itemError?.details ?? null,
-      hint: itemError?.hint ?? null,
-      message: itemError?.message ?? "Post not found",
-    });
+  const item = await db
+    .prepare(
+      `SELECT id FROM content_items WHERE id = ? AND kind = 'post' LIMIT 1`,
+    )
+    .bind(itemId)
+    .first<ContentItemIdentityRow>();
 
+  if (!item) {
     return {
       status: "error",
       message: "이미지를 연결할 글을 찾지 못했습니다.",
     };
   }
 
-  const { error: uploadError } = await supabase.storage
-    .from(CONTENT_ASSET_BUCKET)
-    .upload(storagePath, file, {
-      cacheControl: "31536000",
-      contentType: file.type,
-      upsert: false,
-    });
+  try {
+    const assetId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const chunks = splitBufferIntoChunks(bytes);
 
-  if (uploadError) {
-    console.error("Supabase Storage upload failed", {
+    const statements: D1PreparedStatement[] = [
+      db
+        .prepare(
+          `INSERT INTO content_assets (
+            id, content_item_id, bucket_id, storage_path,
+            alt_text, mime_type, byte_size, created_by, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          assetId,
+          itemId,
+          CONTENT_ASSET_BUCKET,
+          storagePath,
+          altText || null,
+          file.type,
+          file.size,
+          user.id,
+          now,
+        ),
+      ...chunks.map((chunk, index) =>
+        db
+          .prepare(
+            `INSERT INTO content_asset_chunks (asset_id, chunk_index, data)
+             VALUES (?, ?, ?)`,
+          )
+          .bind(assetId, index, chunk),
+      ),
+    ];
+
+    await db.batch(statements);
+  } catch (error) {
+    console.error("D1 content asset upload failed", {
       operation: "upload content asset",
       itemId,
-      bucketId: CONTENT_ASSET_BUCKET,
       storagePath,
       mimeType: file.type,
       byteSize: file.size,
-      message: uploadError.message,
-      statusCode: uploadError.statusCode,
+      message: error instanceof Error ? error.message : String(error),
     });
 
     return {
       status: "error",
       message: "이미지를 업로드하지 못했습니다. 파일과 연결 상태를 확인해 주세요.",
-    };
-  }
-
-  const { error: insertError } = await supabase.from("content_assets").insert({
-    content_item_id: itemId,
-    bucket_id: CONTENT_ASSET_BUCKET,
-    storage_path: storagePath,
-    alt_text: altText || null,
-    mime_type: file.type,
-    byte_size: file.size,
-    created_by: user.id,
-  });
-
-  if (insertError) {
-    console.error("Supabase content asset insert failed", {
-      operation: "save content asset metadata",
-      itemId,
-      bucketId: CONTENT_ASSET_BUCKET,
-      storagePath,
-      code: insertError.code,
-      details: insertError.details,
-      hint: insertError.hint,
-      message: insertError.message,
-    });
-
-    const failures = await removeStorageObjects(supabase, [
-      {
-        bucketId: CONTENT_ASSET_BUCKET,
-        storagePath,
-      },
-    ]);
-    logStorageCleanupFailures("rollback content asset upload", itemId, failures);
-
-    return {
-      status: "error",
-      message: "이미지 정보를 저장하지 못했습니다. 다시 시도해 주세요.",
     };
   }
 
@@ -180,51 +142,41 @@ export async function deleteAssetAction(
   }
 
   const { itemId, assetId } = parsed;
-  const { supabase } = await requireAdminSession(
+  const { db } = await requireAdminSession(
     getEditorFormPath(destination, itemId),
   );
-  const { data: assets, error: assetError } = await supabase
-    .from("content_assets")
-    .select("id, bucket_id, storage_path")
-    .eq("id", assetId)
-    .eq("content_item_id", itemId)
-    .limit(1)
-    .returns<ContentAssetIdentityRow[]>();
-  const asset = assets?.[0];
 
-  if (assetError || !asset) {
-    console.error("Supabase content asset lookup failed", {
-      operation: "delete content asset",
-      itemId,
-      assetId,
-      code: assetError?.code ?? "missing_asset",
-      details: assetError?.details ?? null,
-      hint: assetError?.hint ?? null,
-      message: assetError?.message ?? "Asset not found",
-    });
+  const asset = await db
+    .prepare(
+      `SELECT id FROM content_assets WHERE id = ? AND content_item_id = ? LIMIT 1`,
+    )
+    .bind(assetId, itemId)
+    .first<ContentAssetIdentityRow>();
+
+  if (!asset) {
     return {
       status: "error",
       message: "삭제할 이미지 정보를 찾지 못했습니다.",
     };
   }
 
-  const { data: deletedAssets, error: deleteError } = await supabase
-    .from("content_assets")
-    .delete()
-    .eq("id", assetId)
-    .eq("content_item_id", itemId)
-    .select("id")
-    .returns<ContentItemIdentityRow[]>();
-
-  if (deleteError || deletedAssets?.length !== 1) {
-    console.error("Supabase content asset delete failed", {
-      operation: "delete content asset metadata",
+  try {
+    await db.batch([
+      db
+        .prepare(`DELETE FROM content_asset_chunks WHERE asset_id = ?`)
+        .bind(assetId),
+      db
+        .prepare(
+          `DELETE FROM content_assets WHERE id = ? AND content_item_id = ?`,
+        )
+        .bind(assetId, itemId),
+    ]);
+  } catch (error) {
+    console.error("D1 content asset delete failed", {
+      operation: "delete content asset",
       itemId,
       assetId,
-      code: deleteError?.code ?? "not_deleted",
-      details: deleteError?.details ?? null,
-      hint: deleteError?.hint ?? null,
-      message: deleteError?.message ?? "No asset row was deleted",
+      message: error instanceof Error ? error.message : String(error),
     });
     return {
       status: "error",
@@ -232,19 +184,7 @@ export async function deleteAssetAction(
     };
   }
 
-  const failures = await removeStorageObjects(supabase, [
-    {
-      bucketId: asset.bucket_id,
-      storagePath: asset.storage_path,
-    },
-  ]);
-  logStorageCleanupFailures("delete content asset object", itemId, failures);
-
   revalidatePath(`/admin/posts/${itemId}`);
   revalidatePath(`/write/${itemId}`);
-  redirect(
-    `${getEditorPostPath(destination, itemId)}?result=${
-      failures.length > 0 ? "asset-deleted-with-storage-warning" : "asset-deleted"
-    }`,
-  );
+  redirect(`${getEditorPostPath(destination, itemId)}?result=asset-deleted`);
 }

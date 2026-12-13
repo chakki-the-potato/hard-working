@@ -83,11 +83,11 @@ export async function HypothesisWriter({
   }
 
   const writerPath = getHypothesisWriterPath(hypothesisId);
-  const { supabase } = await requireAdminSession(writerPath);
+  const { db } = await requireAdminSession(writerPath);
   const [options, detail] = await Promise.all([
-    listHypothesisAdminOptions(supabase),
+    listHypothesisAdminOptions(db),
     hypothesisId
-      ? getAdminHypothesisDetail(supabase, hypothesisId)
+      ? getAdminHypothesisDetail(db, hypothesisId)
       : Promise.resolve(null),
   ]);
 
@@ -145,7 +145,7 @@ export async function HypothesisWriter({
     );
   }
 
-  const preview = await previewHypothesisPublication(supabase, detail.id);
+  const preview = await previewHypothesisPublication(db, detail.id);
   const initialValues: HypothesisFormValues = {
     hypothesisId: detail.id,
     slug: detail.slug,

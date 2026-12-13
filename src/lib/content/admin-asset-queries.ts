@@ -1,6 +1,5 @@
-import type { ServerSupabaseClient } from "@/lib/auth/require-admin";
 import type { AdminContentAsset } from "@/lib/content/admin-asset-types";
-import { runAdminQueryWithRetry } from "@/lib/content/admin-queries";
+import { getContentAssetPublicUrl } from "@/lib/content/admin-storage";
 
 type ContentAssetRow = Readonly<{
   id: string;
@@ -17,26 +16,21 @@ function escapeMarkdownAltText(value: string): string {
 }
 
 export async function listPostAssets(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
   itemId: string,
 ): Promise<readonly AdminContentAsset[]> {
-  const rows = await runAdminQueryWithRetry(
-    () =>
-      supabase
-        .from("content_assets")
-        .select(
-          "id, bucket_id, storage_path, alt_text, mime_type, byte_size, created_at",
-        )
-        .eq("content_item_id", itemId)
-        .order("created_at", { ascending: false })
-        .returns<ContentAssetRow[]>(),
-    "list post assets",
-  );
+  const { results: rows } = await db
+    .prepare(
+      `SELECT id, bucket_id, storage_path, alt_text, mime_type, byte_size, created_at
+       FROM content_assets
+       WHERE content_item_id = ?
+       ORDER BY created_at DESC`,
+    )
+    .bind(itemId)
+    .all<ContentAssetRow>();
 
-  return rows.map((row) => {
-    const publicUrl = supabase.storage
-      .from(row.bucket_id)
-      .getPublicUrl(row.storage_path).data.publicUrl;
+  return (rows ?? []).map((row) => {
+    const publicUrl = getContentAssetPublicUrl(row.storage_path);
     const altText = row.alt_text ?? "";
 
     return {

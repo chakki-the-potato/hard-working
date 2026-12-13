@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasAdminRole } from "@/lib/auth/admin";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedAdmin } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -9,18 +9,20 @@ const PRIVATE_NO_STORE_HEADERS = {
 } as const;
 
 export async function GET(): Promise<NextResponse> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error && error.name !== "AuthSessionMissingError") {
-    console.warn("Supabase admin status lookup failed", {
+  try {
+    const user = await getAuthenticatedAdmin();
+    return NextResponse.json(
+      {
+        isAdmin: Boolean(user && hasAdminRole(user)),
+      },
+      {
+        headers: PRIVATE_NO_STORE_HEADERS,
+      },
+    );
+  } catch (error) {
+    console.warn("Admin status lookup failed", {
       operation: "get public admin status",
-      code: error.code,
-      status: error.status,
-      message: error.message,
+      message: error instanceof Error ? error.message : String(error),
     });
 
     return NextResponse.json(
@@ -33,13 +35,4 @@ export async function GET(): Promise<NextResponse> {
       },
     );
   }
-
-  return NextResponse.json(
-    {
-      isAdmin: Boolean(user && hasAdminRole(user)),
-    },
-    {
-      headers: PRIVATE_NO_STORE_HEADERS,
-    },
-  );
 }

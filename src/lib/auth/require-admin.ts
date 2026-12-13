@@ -1,23 +1,18 @@
-import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { hasAdminRole } from "@/lib/auth/admin";
 import { getAdminLoginPath } from "@/lib/auth/return-path";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedAdmin, type AdminUser } from "@/lib/auth/session";
+import { getDb } from "@/lib/db/d1";
 
-export type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
-
-type AdminSession = Readonly<{
-  supabase: ServerSupabaseClient;
-  user: User;
+export type AdminSession = Readonly<{
+  db: D1Database;
+  user: AdminUser;
 }>;
 
 export async function requireAdminSession(
   returnTo = "/admin",
 ): Promise<AdminSession> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthenticatedAdmin();
 
   if (!user) {
     redirect(getAdminLoginPath(returnTo));
@@ -27,5 +22,6 @@ export async function requireAdminSession(
     redirect(getAdminLoginPath(returnTo, "unauthorized"));
   }
 
-  return { supabase, user };
+  const db = await getDb();
+  return { db, user };
 }

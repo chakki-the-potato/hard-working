@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { signOutAdmin } from "./login/actions";
 import { requireAdminSession } from "@/lib/auth/require-admin";
 import { getHypothesisWriterPath } from "@/lib/hypotheses/writer-path";
 
@@ -18,12 +19,20 @@ export default async function AdminPage() {
         <div className="admin-heading-group">
           <p className="admin-kicker">Admin</p>
           <h1 className="admin-title">관리자.</h1>
-          <p className="admin-account">{user.email}</p>
+          <p className="admin-account">{user.label} 세션 활성</p>
         </div>
         <div className="admin-actions">
           <Link className="admin-button admin-button-primary" href="/">
             사이트로
           </Link>
+          <form action={signOutAdmin}>
+            <button
+              className="admin-button admin-button-secondary"
+              type="submit"
+            >
+              로그아웃
+            </button>
+          </form>
         </div>
       </header>
 

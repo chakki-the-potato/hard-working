@@ -1,5 +1,5 @@
-import type { User } from "@supabase/supabase-js";
+import type { AdminUser } from "@/lib/auth/session";
 
-export function hasAdminRole(user: User): boolean {
-  return user.app_metadata.role === "admin";
+export function hasAdminRole(user: AdminUser | null | undefined): boolean {
+  return user?.role === "admin";
 }

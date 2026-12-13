@@ -46,14 +46,12 @@ export async function ContentWriter({
   }
 
   const writerPath = itemId ? `/write/${itemId}` : "/write";
-  const { supabase } = await requireAdminSession(writerPath);
+  const { db } = await requireAdminSession(writerPath);
   const [options, draft, assets, unpublishedDrafts] = await Promise.all([
-    listContentEditorOptions(supabase),
-    itemId ? getContentDraft(supabase, itemId) : Promise.resolve(null),
-    itemId ? listPostAssets(supabase, itemId) : Promise.resolve([]),
-    itemId
-      ? Promise.resolve([])
-      : listUnpublishedContentDrafts(supabase),
+    listContentEditorOptions(db),
+    itemId ? getContentDraft(db, itemId) : Promise.resolve(null),
+    itemId ? listPostAssets(db, itemId) : Promise.resolve([]),
+    itemId ? Promise.resolve([]) : listUnpublishedContentDrafts(db),
   ]);
 
   if (itemId && !draft) {

@@ -1,20 +1,14 @@
-import type { ServerSupabaseClient } from "@/lib/auth/require-admin";
 import type { CategoryOption } from "@/lib/content/admin-types";
-import { runAdminQueryWithRetry } from "@/lib/content/admin-queries";
 import type {
   ContentEditorValues,
   ContentKind,
 } from "@/lib/content/content-editor-types";
 
-type IdeaItemRow = Readonly<{
+type IdeaParentSqlRow = Readonly<{
   id: string;
   path: string;
-}>;
-
-type IdeaDraftRow = Readonly<{
-  content_item_id: string;
   title: string;
-  category_id: string | null;
+  category_id: string;
 }>;
 
 type ContentItemRow = Readonly<{
@@ -43,19 +37,12 @@ type PublishedVersionRow = Readonly<{
   published_at: string;
 }>;
 
-type DraftWithItemRow = Readonly<{
-  content_item_id: string;
+type UnpublishedDraftSqlRow = Readonly<{
+  item_id: string;
+  kind: ContentKind;
+  path: string;
   title: string;
   updated_at: string;
-  item: Readonly<{
-    id: string;
-    kind: ContentKind;
-    path: string;
-  }>;
-}>;
-
-type PublishedItemRow = Readonly<{
-  content_item_id: string;
 }>;
 
 type ProjectDetailRow = Readonly<{
@@ -88,109 +75,73 @@ export type UnpublishedContentDraft = Readonly<{
 }>;
 
 export async function listContentEditorOptions(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
 ): Promise<ContentEditorOptions> {
-  const [categories, ideaItems] = await Promise.all([
-    runAdminQueryWithRetry(
-      () =>
-        supabase
-          .from("categories")
-          .select("id, name, slug")
-          .order("sort_order", { ascending: true })
-          .returns<CategoryOption[]>(),
-      "list content editor categories",
-    ),
-    runAdminQueryWithRetry(
-      () =>
-        supabase
-          .from("content_items")
-          .select("id, path")
-          .eq("kind", "idea")
-          .order("path", { ascending: true })
-          .returns<IdeaItemRow[]>(),
-      "list idea parent items",
-    ),
+  const [categoriesResult, ideaParentsResult] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, name, slug
+         FROM categories
+         ORDER BY sort_order ASC`,
+      )
+      .all<CategoryOption>(),
+    db
+      .prepare(
+        `SELECT i.id, i.path, v.title, v.category_id
+         FROM content_items i
+         INNER JOIN content_versions v
+           ON v.content_item_id = i.id AND v.state = 'draft'
+         WHERE i.kind = 'idea' AND v.category_id IS NOT NULL
+         ORDER BY i.path ASC`,
+      )
+      .all<IdeaParentSqlRow>(),
   ]);
 
-  if (ideaItems.length === 0) {
-    return { categories, ideaParents: [] };
-  }
-
-  const ideaDrafts = await runAdminQueryWithRetry(
-    () =>
-      supabase
-        .from("content_versions")
-        .select("content_item_id, title, category_id")
-        .in(
-          "content_item_id",
-          ideaItems.map((item) => item.id),
-        )
-        .eq("state", "draft")
-        .returns<IdeaDraftRow[]>(),
-    "list idea parent drafts",
-  );
-  const draftByItemId = new Map(
-    ideaDrafts.map((draft) => [draft.content_item_id, draft]),
-  );
-  const ideaParents = ideaItems.flatMap((item) => {
-    const draft = draftByItemId.get(item.id);
-    return draft?.category_id
-      ? [
-          {
-            id: item.id,
-            title: draft.title,
-            path: item.path,
-            categoryId: draft.category_id,
-          },
-        ]
-      : [];
-  });
-
-  return { categories, ideaParents };
+  return {
+    categories: categoriesResult.results ?? [],
+    ideaParents: (ideaParentsResult.results ?? []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      path: row.path,
+      categoryId: row.category_id,
+    })),
+  };
 }
 
 export async function getContentDraft(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
   itemId: string,
 ): Promise<ContentDraft | null> {
-  const [items, drafts, publishedVersions] = await Promise.all([
-    runAdminQueryWithRetry(
-      () =>
-        supabase
-          .from("content_items")
-          .select("id, kind, slug, path, parent_item_id")
-          .eq("id", itemId)
-          .limit(1)
-          .returns<ContentItemRow[]>(),
-      "get content editor item",
-    ),
-    runAdminQueryWithRetry(
-      () =>
-        supabase
-          .from("content_versions")
-          .select(
-            "id, category_id, title, description, summary, body_markdown, demo_url, repository_url, role, period, outcome",
-          )
-          .eq("content_item_id", itemId)
-          .eq("state", "draft")
-          .limit(1)
-          .returns<ContentDraftRow[]>(),
-      "get content editor draft",
-    ),
-    runAdminQueryWithRetry(
-      () =>
-        supabase
-          .from("content_versions")
-          .select("published_at")
-          .eq("content_item_id", itemId)
-          .eq("state", "published")
-          .limit(1)
-          .returns<PublishedVersionRow[]>(),
-      "get content published version",
-    ),
+  const [item, draft, publishedVersion] = await Promise.all([
+    db
+      .prepare(
+        `SELECT id, kind, slug, path, parent_item_id
+         FROM content_items
+         WHERE id = ?
+         LIMIT 1`,
+      )
+      .bind(itemId)
+      .first<ContentItemRow>(),
+    db
+      .prepare(
+        `SELECT id, category_id, title, description, summary, body_markdown,
+                demo_url, repository_url, role, period, outcome
+         FROM content_versions
+         WHERE content_item_id = ? AND state = 'draft'
+         LIMIT 1`,
+      )
+      .bind(itemId)
+      .first<ContentDraftRow>(),
+    db
+      .prepare(
+        `SELECT published_at
+         FROM content_versions
+         WHERE content_item_id = ? AND state = 'published'
+         LIMIT 1`,
+      )
+      .bind(itemId)
+      .first<PublishedVersionRow>(),
   ]);
-  const item = items[0];
-  const draft = drafts[0];
 
   if (!item || !draft) {
     return null;
@@ -203,6 +154,7 @@ export async function getContentDraft(
     description: draft.description ?? "",
     bodyMarkdown: draft.body_markdown,
   } as const;
+
   let values: ContentEditorValues;
 
   if (item.kind === "post") {
@@ -227,17 +179,15 @@ export async function getContentDraft(
       parentItemId: item.parent_item_id,
     };
   } else if (item.kind === "project") {
-    const details = await runAdminQueryWithRetry(
-      () =>
-        supabase
-          .from("project_version_details")
-          .select("status, sort_order")
-          .eq("content_version_id", draft.id)
-          .limit(1)
-          .returns<ProjectDetailRow[]>(),
-      "get project draft details",
-    );
-    const detail = details[0];
+    const detail = await db
+      .prepare(
+        `SELECT status, sort_order
+         FROM project_version_details
+         WHERE content_version_id = ?
+         LIMIT 1`,
+      )
+      .bind(draft.id)
+      .first<ProjectDetailRow>();
 
     if (!detail || !draft.summary) {
       return null;
@@ -262,58 +212,40 @@ export async function getContentDraft(
 
   return {
     path: item.path,
-    publishedAt: publishedVersions[0]?.published_at ?? null,
+    publishedAt: publishedVersion?.published_at ?? null,
     values,
   };
 }
 
-
 export async function listUnpublishedContentDrafts(
-  supabase: ServerSupabaseClient,
+  db: D1Database,
 ): Promise<readonly UnpublishedContentDraft[]> {
-  const drafts = await runAdminQueryWithRetry(
-    () =>
-      supabase
-        .from("content_versions")
-        .select("content_item_id, title, updated_at, item:content_items!inner(id, kind, path)")
-        .eq("state", "draft")
-        .order("updated_at", { ascending: false })
-        .returns<DraftWithItemRow[]>(),
-    "list content editor drafts",
-  );
+  const { results: rows } = await db
+    .prepare(
+      `SELECT
+         i.id AS item_id,
+         i.kind,
+         i.path,
+         v.title,
+         v.updated_at
+       FROM content_versions v
+       INNER JOIN content_items i ON i.id = v.content_item_id
+       WHERE v.state = 'draft'
+         AND NOT EXISTS (
+           SELECT 1
+           FROM content_versions pv
+           WHERE pv.content_item_id = i.id
+             AND pv.state = 'published'
+         )
+       ORDER BY v.updated_at DESC`,
+    )
+    .all<UnpublishedDraftSqlRow>();
 
-  if (drafts.length === 0) {
-    return [];
-  }
-
-  const publishedVersions = await runAdminQueryWithRetry(
-    () =>
-      supabase
-        .from("content_versions")
-        .select("content_item_id")
-        .eq("state", "published")
-        .in(
-          "content_item_id",
-          drafts.map((draft) => draft.content_item_id),
-        )
-        .returns<PublishedItemRow[]>(),
-    "list published content versions",
-  );
-  const publishedItemIds = new Set(
-    publishedVersions.map((version) => version.content_item_id),
-  );
-
-  return drafts.flatMap((draft) =>
-    publishedItemIds.has(draft.content_item_id)
-      ? []
-      : [
-          {
-            itemId: draft.item.id,
-            kind: draft.item.kind,
-            path: draft.item.path,
-            title: draft.title,
-            updatedAt: draft.updated_at,
-          },
-        ],
-  );
+  return (rows ?? []).map((row) => ({
+    itemId: row.item_id,
+    kind: row.kind,
+    path: row.path,
+    title: row.title,
+    updatedAt: row.updated_at,
+  }));
 }

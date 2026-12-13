@@ -19,7 +19,7 @@ export function getSafeReturnPath(
 
 export function getAdminLoginPath(
   returnTo: string,
-  error?: "invalid_credentials" | "unauthorized",
+  error?: "invalid_credentials" | "unauthorized" | "not_configured",
 ): string {
   const params = new URLSearchParams({ next: getSafeReturnPath(returnTo) });
 
