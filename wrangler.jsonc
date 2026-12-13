@@ -14,6 +14,13 @@
       "service": "hard-working"
     }
   ],
+  "workers_dev": true,
+  "vars": {
+    "APP_ENV": "production",
+    "NEXT_PUBLIC_SITE_URL": "https://hard-working.chanhee2468.workers.dev",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://vqwxifxhrjhotqxbmljo.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_glo3umCQwz-mbHlNLa_q1g_UUHWp-KI"
+  },
   "observability": {
     "enabled": true
   }
