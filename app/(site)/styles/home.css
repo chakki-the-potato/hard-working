@@ -112,6 +112,35 @@
   font-weight: 600;
 }
 
+.qt-hero-made {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.qt-hero-made-label {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.qt-hero-made strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.qt-hero-made:hover strong {
+  color: var(--accent);
+}
+
 .qt-home-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;

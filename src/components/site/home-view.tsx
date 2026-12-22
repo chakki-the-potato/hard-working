@@ -99,6 +99,18 @@ export function HomeView({
               updated <strong>daily</strong>
             </span>
           </div>
+          <a
+            className="qt-hero-made"
+            href="https://restage.chanhee.dev"
+            rel="noreferrer"
+            target="_blank"
+          >
+            <span className="qt-hero-made-label">직접 만든 앱</span>
+            <span>
+              <strong>restage</strong> · Mac 창 배치를 한 번에 되돌립니다{" "}
+              <span aria-hidden="true">→</span>
+            </span>
+          </a>
         </div>
       </section>
 
