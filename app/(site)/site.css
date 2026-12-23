@@ -587,6 +587,7 @@
 
 .prose img {
   border-radius: 8px;
+  height: auto;
   margin: 2rem 0;
   width: 100%;
 }
@@ -779,6 +780,13 @@
   font-size: 16px;
 }
 
+.about-page > .about-lead {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
 .about-page section {
   margin-top: 48px;
   padding-top: 24px;
@@ -787,6 +795,57 @@
 
 .about-page section h2 {
   color: var(--ink);
+}
+
+.about-projects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-projects li + li {
+  border-top: 1px solid var(--border);
+}
+
+.about-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 16px 0;
+  color: inherit;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.about-project-title {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.about-project:hover .about-project-title {
+  color: var(--accent-ink);
+}
+
+.about-project-period {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.about-project-summary,
+.about-project-outcome {
+  grid-column: 1 / -1;
+  font-size: 15px;
+}
+
+.about-project-summary {
+  color: var(--muted);
+}
+
+.about-project-outcome {
+  color: var(--body);
 }
 
 .about-links {

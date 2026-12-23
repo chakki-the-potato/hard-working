@@ -51,6 +51,19 @@ test("featured posts stay out of the archive and keep their own numbers", async 
   );
 });
 
+test("about page lists every project from the project index", async ({
+  page,
+}) => {
+  await page.goto("/projects");
+
+  const titles = await page.locator(".qt-project-card-title").allTextContents();
+
+  await page.goto("/about");
+
+  expect(titles.length).toBeGreaterThan(0);
+  await expect(page.locator(".about-project-title")).toHaveText(titles);
+});
+
 test("category and tag pages keep the legacy list structure", async ({
   page,
 }) => {

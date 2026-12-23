@@ -21,8 +21,8 @@ test("public shell keeps the legacy desktop structure", async ({ page }) => {
   await expect(page.locator(".qt-logo-name")).toHaveText("Hard_Working");
   await expect(page.locator(".qt-nav")).toBeVisible();
   await expect(
-    page.locator(".qt-nav").getByRole("link", { name: "Hypotheses" }),
-  ).toHaveAttribute("href", "/hypotheses");
+    page.locator(".qt-nav").getByRole("link", { name: "Projects" }),
+  ).toHaveAttribute("href", "/projects");
   await expect(page.locator(".qt-search")).toBeVisible();
   await expect(page.locator(".qt-page")).toBeVisible();
   await expect(page.locator(".qt-footer")).toBeVisible();
@@ -46,12 +46,12 @@ test("mobile visitors reach every section from the menu", async ({ page }) => {
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "메뉴" }).click();
   await expect(menu.getByRole("link")).toHaveText([
+    "Projects",
     "Programming",
     "Design",
     "Thinking",
     "Works",
     "Ideas",
-    "Hypotheses",
     "소개",
   ]);
 

@@ -31,7 +31,7 @@ export function ProjectsListView({
     0,
   );
   const latestUpdate = projectStats
-    .flatMap((entry) => entry.posts)
+    .flatMap((entry) => [entry.project, ...entry.posts])
     .sort(
       (left, right) =>
         new Date(right.publishedAt).valueOf() -
@@ -41,9 +41,6 @@ export function ProjectsListView({
   return (
     <main>
       <section className="qt-list-hero">
-        <Link className="qt-back-link" href="/ideas">
-          ← Ideas
-        </Link>
         <span className="qt-mono qt-list-mono">// PROJECTS</span>
         <h1 className="qt-list-title">
           <span className="qt-list-hash">#</span> Projects
@@ -69,14 +66,19 @@ export function ProjectsListView({
                   >
                     {(project.projectStatus ?? "active").toUpperCase()}
                   </span>
-                  <span className="qt-mono qt-project-count">
-                    {String(projectPosts.length).padStart(2, "0")} POST
-                    {projectPosts.length === 1 ? "" : "S"}
-                  </span>
+                  {projectPosts.length > 0 ? (
+                    <span className="qt-mono qt-project-count">
+                      {String(projectPosts.length).padStart(2, "0")} POST
+                      {projectPosts.length === 1 ? "" : "S"}
+                    </span>
+                  ) : null}
                 </div>
                 <h2 className="qt-project-card-title">{project.title}</h2>
                 {project.summary ? (
                   <p className="qt-project-card-summary">{project.summary}</p>
+                ) : null}
+                {project.outcome ? (
+                  <p className="qt-project-card-outcome">{project.outcome}</p>
                 ) : null}
                 <div className="qt-project-card-meta">
                   {project.period ? (
@@ -104,7 +106,11 @@ export function ProjectsListView({
                   key={project.id}
                 >
                   <span className="qt-aside-name">{project.title}</span>
-                  <span className="qt-aside-count">{projectPosts.length}</span>
+                  {projectPosts.length > 0 ? (
+                    <span className="qt-aside-count">
+                      {projectPosts.length}
+                    </span>
+                  ) : null}
                 </Link>
               ))}
             </div>

@@ -90,12 +90,12 @@ export function SiteFooter() {
           <div className="qt-footer-cols">
             <div className="qt-footer-col">
               <span className="qt-footer-label">SECTIONS</span>
+              <Link href="/projects">Projects</Link>
               <Link href="/posts/category/programming">Programming</Link>
               <Link href="/posts/category/thinking">Thinking</Link>
               <Link href="/posts/category/design">Design</Link>
               <Link href="/posts/category/works">Works</Link>
               <Link href="/ideas">Ideas</Link>
-              <Link href="/hypotheses">Hypotheses</Link>
             </div>
             <div className="qt-footer-col">
               <span className="qt-footer-label">META</span>
@@ -110,7 +110,7 @@ export function SiteFooter() {
           <span>
             © {new Date().getFullYear()} HARD_WORKING. ALL NOTES, NO NOISE.
           </span>
-          <span>BUILT WITH NEXT.JS ─ CONTENT ON SUPABASE</span>
+          <span>BUILT WITH NEXT.JS ─ CONTENT ON CLOUDFLARE</span>
         </div>
       </div>
     </footer>

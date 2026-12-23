@@ -8,12 +8,12 @@ import { SiteMenu } from "@/components/site/site-menu";
 import { SITE_NAME, SITE_TITLE } from "@/lib/site";
 
 const NAVIGATION = [
+  { href: "/projects", label: "Projects" },
   { href: "/posts/category/programming", label: "Programming" },
   { href: "/posts/category/design", label: "Design" },
   { href: "/posts/category/thinking", label: "Thinking" },
   { href: "/posts/category/works", label: "Works" },
   { href: "/ideas", label: "Ideas" },
-  { href: "/hypotheses", label: "Hypotheses" },
 ] as const;
 
 const MENU_ITEMS = [

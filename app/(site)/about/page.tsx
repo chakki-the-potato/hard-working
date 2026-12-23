@@ -21,7 +21,8 @@ export default async function AboutPage() {
   return (
     <main className="about-page">
       <span className="mono-label">// ABOUT</span>
-      <h1>배운 것을 기록하고, 만든 것으로 증명합니다.</h1>
+      <h1>이찬희</h1>
+      <p className="about-lead">배운 것을 기록하고, 만든 것으로 증명합니다.</p>
       <p>
         Hard_Working은 개발 학습 노트, 사이드 프로젝트, 아이디어와 생각을
         한곳에 쌓는 개인 포트폴리오입니다.
@@ -40,6 +41,31 @@ export default async function AboutPage() {
           <dd>{projects.length}</dd>
         </div>
       </dl>
+      <section>
+        <h2>만든 것.</h2>
+        <ul className="about-projects">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <Link className="about-project" href={project.path}>
+                <span className="about-project-title">{project.title}</span>
+                {project.period ? (
+                  <span className="about-project-period">{project.period}</span>
+                ) : null}
+                {project.summary ? (
+                  <span className="about-project-summary">
+                    {project.summary}
+                  </span>
+                ) : null}
+                {project.outcome ? (
+                  <span className="about-project-outcome">
+                    {project.outcome}
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section>
         <h2>연락처.</h2>
         <div className="about-links">
