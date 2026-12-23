@@ -191,13 +191,13 @@
 }
 
 .qt-list-cat {
-  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.04em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .qt-list-cat-key {
