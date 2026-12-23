@@ -36,6 +36,7 @@
     "app/**/*.tsx",
     "src/components/**/*.tsx",
     "src/lib/auth/**/*.ts",
+    "src/lib/cloudflare/**/*.ts",
     "src/lib/content/**/*.ts",
     "src/lib/content/**/*.tsx",
     "src/lib/db/**/*.ts",

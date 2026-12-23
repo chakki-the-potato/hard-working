@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
+import { ADMIN_SESSION_COOKIE_NAME } from "@/lib/auth/session-cookie";
 import { getRuntimeSecret } from "@/lib/db/d1";
 
-export const ADMIN_SESSION_COOKIE_NAME = "hw_admin_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 const encoder = new TextEncoder();

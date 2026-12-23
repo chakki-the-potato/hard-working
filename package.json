@@ -13,6 +13,7 @@
     "test:content-editor": "node --test tests/content-editor-validation.test.mjs",
     "test:import-policy": "node --test tests/content-import-policy.test.mjs",
     "test:auth-storage": "node --test tests/auth-and-storage.test.mjs",
+    "test:saved-pages": "node --test tests/saved-pages.test.mjs",
     "admin:password": "node scripts/set-admin-password.mjs",
     "test:e2e": "playwright test",
     "test:e2e:parity": "playwright test tests/e2e/public-visual-smoke.spec.ts",
