@@ -7,6 +7,7 @@ import {
   listPublishedPosts,
   listPublicRedirects,
 } from "@/lib/content/public-queries";
+import { SHARE_DEFAULTS } from "@/lib/site";
 
 type PostPageProps = Readonly<{
   params: Promise<{ path: string[] }>;
@@ -24,7 +25,9 @@ export async function generateMetadata({
         description: post.description ?? post.title,
         alternates: { canonical: post.path },
         openGraph: {
+          ...SHARE_DEFAULTS,
           type: "article",
+          url: post.path,
           title: post.title,
           description: post.description ?? post.title,
           publishedTime: post.publishedAt,
