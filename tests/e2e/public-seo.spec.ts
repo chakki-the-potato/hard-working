@@ -133,6 +133,17 @@ test("RSS and sitemap cover all current public output", async ({ request }) => {
   expect(sitemap).toContain("/projects</loc>");
 });
 
+test("robots.txt lets crawlers in and names the sitemap", async ({
+  request,
+}) => {
+  const response = await request.get("/robots.txt");
+  const robots = await response.text();
+
+  expect(response.status()).toBe(200);
+  expect(robots).toMatch(/^Allow: \/$/m);
+  expect(robots).toMatch(/^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
+});
+
 test("404 search action and legacy base redirect remain available", async ({
   page,
   request,
