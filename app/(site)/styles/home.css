@@ -23,7 +23,7 @@
   right: 36px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   line-height: 1.7;
   text-align: right;
@@ -42,7 +42,7 @@
   margin-bottom: 24px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -179,7 +179,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -187,7 +187,7 @@
 .qt-section-count {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
@@ -211,7 +211,7 @@
 .qt-feat-meta {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   line-height: 1.85;
 }
@@ -268,7 +268,7 @@
   margin-top: 14px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   transition:
     color 0.15s,
@@ -316,7 +316,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -324,7 +324,7 @@
 .qt-strip-more {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-decoration: none;
   transition: color 0.12s;
@@ -364,14 +364,14 @@
 .qt-strip-num {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 
 .qt-strip-cat {
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
 }
@@ -393,7 +393,7 @@
   margin-top: auto;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -447,7 +447,7 @@
   margin-bottom: 12px;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
@@ -490,7 +490,7 @@
   border-radius: 5px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-decoration: none;
   transition:
@@ -545,7 +545,7 @@ a.qt-w-stats-row:hover {
   grid-area: count;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
@@ -578,7 +578,7 @@ a.qt-w-stats-row:hover {
 .qt-w-more {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-decoration: none;
   transition: color 0.12s;
@@ -626,11 +626,11 @@ a.qt-w-stats-row:hover {
   margin-left: 1px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .qt-w-tag.is-sm {
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .qt-w-tag.is-md {
@@ -660,7 +660,7 @@ a.qt-w-stats-row:hover {
   position: absolute;
   top: 6px;
   bottom: 6px;
-  left: 36px;
+  left: 40px;
   width: 1px;
   background: var(--border-hair);
   content: "";
@@ -668,7 +668,7 @@ a.qt-w-stats-row:hover {
 
 .qt-w-activity-row {
   display: grid;
-  grid-template-columns: 36px 1fr;
+  grid-template-columns: 40px 1fr;
   gap: 8px;
   align-items: start;
   padding: 6px 0;
@@ -678,7 +678,7 @@ a.qt-w-stats-row:hover {
   padding-top: 1px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -699,7 +699,7 @@ a.qt-w-stats-row:hover {
 .qt-w-activity-kind {
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -771,7 +771,6 @@ a.qt-w-stats-row:hover {
   .qt-hero-stats {
     flex-wrap: wrap;
     gap: 16px;
-    font-size: 11px;
   }
 
   .qt-hero-mark {

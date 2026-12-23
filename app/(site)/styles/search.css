@@ -64,12 +64,11 @@
   background: var(--bg-alt);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .qt-cmdk-key {
   padding: 3px 7px;
-  font-size: 9px;
 }
 
 .qt-cmdk-results {
@@ -89,7 +88,7 @@
 .qt-cmdk-empty-mark {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .qt-cmdk-item {
@@ -112,7 +111,7 @@
 .qt-cmdk-date {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -134,7 +133,7 @@
   margin-top: 3px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .qt-cmdk-cat {
@@ -152,7 +151,7 @@
   border-top: 1px solid var(--border-hair);
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
@@ -171,7 +170,7 @@ body.qt-cmdk-open {
   display: block;
   margin-bottom: 14px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -263,7 +262,7 @@ body.qt-cmdk-open {
 .qt-search-row-date {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -289,7 +288,7 @@ body.qt-cmdk-open {
 
 .qt-search-state-mark {
   color: var(--subtle);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .not-found-actions {
@@ -321,7 +320,7 @@ body.qt-cmdk-open {
   margin-bottom: 8px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -399,7 +398,7 @@ body.qt-cmdk-open {
   background: var(--bg-alt);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .qt-404-related {
@@ -414,7 +413,7 @@ body.qt-cmdk-open {
   margin-bottom: 12px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -458,6 +457,6 @@ body.qt-cmdk-open {
   }
 
   .qt-search-row {
-    grid-template-columns: 1fr 76px;
+    grid-template-columns: 1fr 80px;
   }
 }

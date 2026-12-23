@@ -52,7 +52,7 @@
 .qt-logo-version {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.1em;
 }
 
@@ -136,7 +136,7 @@
   background: var(--bg-elev);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -310,7 +310,7 @@
   margin-bottom: 8px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.1em;
 }
 
@@ -336,6 +336,6 @@
   border-top: 1px solid var(--border-hair);
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }

@@ -60,6 +60,48 @@ test("mobile visitors reach every section from the menu", async ({ page }) => {
   await expect(menu).toBeHidden();
 });
 
+for (const path of ["/", "/projects", "/about", "/posts/category/programming"]) {
+  test(`${path} keeps readable text at 12px or larger on phones`, async ({
+    page,
+  }) => {
+    await mockAdminStatus(page, false);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+
+    const smallTexts = await page.evaluate((minimumSize) => {
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      const found: string[] = [];
+
+      while (walker.nextNode()) {
+        const text = walker.currentNode.textContent?.trim() ?? "";
+        const parent = walker.currentNode.parentElement;
+
+        if (
+          !text ||
+          !parent ||
+          parent.closest("script, style, [aria-hidden='true']") ||
+          !parent.checkVisibility()
+        ) {
+          continue;
+        }
+
+        const size = Number.parseFloat(getComputedStyle(parent).fontSize);
+
+        if (size < minimumSize) {
+          found.push(`${size}px ${parent.className} ${text.slice(0, 24)}`);
+        }
+      }
+
+      return found;
+    }, 12);
+
+    expect(smallTexts).toEqual([]);
+  });
+}
+
 test("authenticated visitors get the homepage write action", async ({
   page,
 }) => {

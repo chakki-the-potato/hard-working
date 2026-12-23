@@ -13,7 +13,7 @@
   display: block;
   margin-bottom: 14px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -88,14 +88,14 @@
 }
 
 .qt-chip-count {
-  font-size: 10.5px;
+  font-size: 12px;
   opacity: 0.7;
 }
 
 .qt-chip-arrow {
   margin-right: 1px;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .qt-list-body {
@@ -117,13 +117,13 @@
 
 .qt-list-thead {
   display: grid;
-  grid-template-columns: 60px 1fr 130px 90px;
+  grid-template-columns: 60px 1fr 150px 90px;
   gap: 18px;
   padding: 8px 0;
   border-bottom: 1px solid var(--border-strong);
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -133,7 +133,7 @@
 
 .qt-list-row {
   display: grid;
-  grid-template-columns: 1fr 130px 90px;
+  grid-template-columns: 1fr 150px 90px;
   gap: 18px;
   align-items: baseline;
   padding: 14px 0;
@@ -145,7 +145,7 @@
 }
 
 .qt-list-row.has-num {
-  grid-template-columns: 60px 1fr 130px 90px;
+  grid-template-columns: 60px 1fr 150px 90px;
 }
 
 .qt-list-row:hover {
@@ -155,7 +155,7 @@
 .qt-list-num {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -184,7 +184,7 @@
   background: var(--accent);
   color: var(--bg-elev);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -194,7 +194,7 @@
   overflow: hidden;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -208,7 +208,7 @@
 .qt-list-date {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-align: right;
   white-space: nowrap;
@@ -224,7 +224,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--subtle);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -326,7 +326,7 @@
   border-bottom: 1px solid var(--border-strong);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-decoration: none;
@@ -379,7 +379,7 @@
 .qt-aside-count {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -401,7 +401,7 @@
   padding-left: 10px;
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -417,7 +417,7 @@ a.qt-aside-section-link:hover {
 .qt-aside-arrow {
   margin-right: 1px;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .qt-project-groups {
@@ -453,19 +453,19 @@ a.qt-aside-section-link:hover {
 
 .qt-project-mono {
   color: var(--subtle);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
 .qt-project-meta {
   margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
 .qt-list-thead-no-number {
-  grid-template-columns: 1fr 130px 90px;
+  grid-template-columns: 1fr 150px 90px;
 }
 
 .qt-project-grid {
@@ -523,7 +523,7 @@ a.qt-aside-section-link:hover {
 
 .qt-project-status {
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -538,7 +538,7 @@ a.qt-aside-section-link:hover {
 
 .qt-project-count {
   color: var(--subtle);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
@@ -564,7 +564,7 @@ a.qt-aside-section-link:hover {
   margin-top: auto;
   padding-top: 6px;
   color: var(--subtle);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
 }
 
