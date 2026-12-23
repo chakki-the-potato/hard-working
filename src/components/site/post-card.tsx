@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import type { PublicContentItem } from "@/lib/content/public-types";
 
 type PostCardProps = Readonly<{

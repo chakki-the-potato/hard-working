@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import { HeroDriftBackground } from "@/components/site/hero-drift-background";
 import { HomeScrollEffects } from "@/components/site/home-scroll-effects";
 import { PostCard } from "@/components/site/post-card";

@@ -1,7 +1,7 @@
 "use client";
 
 import Fuse from "fuse.js";
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import { useMemo, useState } from "react";
 import type { SearchIndexItem } from "@/lib/content/public-types";
 

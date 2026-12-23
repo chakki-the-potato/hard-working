@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import { PostListRow } from "@/components/site/post-list-row";
 import { listPublishedPosts } from "@/lib/content/public-queries";
 

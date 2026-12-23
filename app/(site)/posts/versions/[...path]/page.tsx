@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import { notFound } from "next/navigation";
 import { getVersionHistoryPage } from "@/lib/content/public-queries";
 

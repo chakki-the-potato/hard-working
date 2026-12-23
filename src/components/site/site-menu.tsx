@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 
 const MENU_ID = "site-menu";
 

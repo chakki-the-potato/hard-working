@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import type { ReactNode } from "react";
 import { HypothesisListRow } from "@/components/hypotheses/hypothesis-list-row";
 import type {

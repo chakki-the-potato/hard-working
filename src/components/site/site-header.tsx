@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import { usePathname } from "next/navigation";
 import { AdminWriteAction } from "@/components/site/admin-write-action";
 import { SiteMenu } from "@/components/site/site-menu";

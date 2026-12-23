@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/site-link";
 import type { ReactNode } from "react";
 import { AdminEditAction } from "@/components/site/admin-edit-action";
 import { ArticleNavigation } from "@/components/site/article-navigation";
