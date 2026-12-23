@@ -70,7 +70,7 @@ export function SidebarWidgets({
         <p className="qt-w-about-bio">
           <strong>Hard_Working</strong> · 개발 공부 기록.
           <br />
-          Programming · Thinking · Design 을 매일 한 줄씩.
+          Programming · Thinking · Design.
         </p>
         <ul className="qt-w-about-links">
           <li>

@@ -26,7 +26,7 @@ export function SiteFooter() {
                 {SITE_NAME}
               </Link>
               <p className="qt-footer-tagline">
-                매일 한 편씩, 천천히 쌓아 올리는 개발 노트.
+                한 편씩, 천천히 쌓아 올리는 개발 노트.
               </p>
               <div className="qt-footer-social">
                 <a

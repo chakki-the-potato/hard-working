@@ -86,7 +86,7 @@ export function HomeView({
             <br />내 <span className="qt-hero-accent">자리</span>는 있다.
           </h1>
           <p className="qt-hero-desc">
-            Programming · Thinking · Design — 매일의 학습 기록.
+            이찬희가 배우고 만든 것을 기록하는 블로그입니다.
           </p>
           <div className="qt-hero-stats">
             <span>
@@ -94,9 +94,6 @@ export function HomeView({
             </span>
             <span>
               <strong>{totalTags}</strong> tags
-            </span>
-            <span>
-              updated <strong>daily</strong>
             </span>
           </div>
           <a
