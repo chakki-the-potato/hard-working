@@ -3,7 +3,7 @@ import type { PublicContentItem } from "@/lib/content/public-types";
 
 type PostCardProps = Readonly<{
   item: PublicContentItem;
-  number: number;
+  number?: number;
 }>;
 
 function formatDate(value: string): string {
@@ -38,8 +38,12 @@ export function PostCard({ item, number }: PostCardProps) {
           <p className="qt-feat-desc">{item.description}</p>
         ) : null}
         <div className="qt-feat-foot">
-          <span>№ {String(number).padStart(3, "0")}</span>
-          <span>·</span>
+          {number ? (
+            <>
+              <span>№ {String(number).padStart(3, "0")}</span>
+              <span>·</span>
+            </>
+          ) : null}
           <span>READ MORE →</span>
         </div>
       </div>

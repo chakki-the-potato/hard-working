@@ -19,6 +19,38 @@ test("home keeps the legacy hero, content, ideas, and sidebar structure", async 
   await expect(page.locator(".qt-home-aside")).toBeVisible();
 });
 
+test("featured posts stay out of the archive and keep their own numbers", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const featured = await page
+    .locator(".qt-feat-list > a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const homeArchive = await page
+    .locator(".qt-archive-list > a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const featuredNumber = await page
+    .locator(".qt-feat-foot span")
+    .first()
+    .textContent();
+
+  await page.goto("/page/2");
+
+  const nextArchive = await page
+    .locator(".qt-list-rows > a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const listed = [...featured, ...homeArchive, ...nextArchive];
+
+  expect(featured).toHaveLength(3);
+  expect(new Set(listed).size).toBe(listed.length);
+
+  await page.goto(featured[0] ?? "/");
+  await expect(page.locator(".qt-post-crumb")).toContainText(
+    featuredNumber?.replace(/\s/g, "") ?? "",
+  );
+});
+
 test("category and tag pages keep the legacy list structure", async ({
   page,
 }) => {

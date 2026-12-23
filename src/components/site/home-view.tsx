@@ -4,6 +4,8 @@ import { HomeScrollEffects } from "@/components/site/home-scroll-effects";
 import { PostCard } from "@/components/site/post-card";
 import { PostListRow } from "@/components/site/post-list-row";
 import { SidebarWidgets } from "@/components/site/sidebar-widgets";
+import { splitFeaturedPosts } from "@/lib/content/featured-posts";
+import { numberPostsById } from "@/lib/content/post-numbers";
 import type { PublicContentItem } from "@/lib/content/public-types";
 import type { PublicContentStat } from "@/lib/content/public-types";
 import type { PublicHypothesis } from "@/lib/hypotheses/public-types";
@@ -15,7 +17,6 @@ type HomeViewProps = Readonly<{
   categoryStats: readonly PublicContentStat[];
   tagStats: readonly PublicContentStat[];
   recentActivity: readonly PublicContentItem[];
-  featuredCount: number;
   archiveCount: number;
   hypotheses: readonly PublicHypothesis[];
 }>;
@@ -39,17 +40,16 @@ export function HomeView({
   categoryStats,
   tagStats,
   recentActivity,
-  featuredCount,
   archiveCount,
   hypotheses,
 }: HomeViewProps) {
-  const featured = posts.slice(0, featuredCount);
-  const archive = posts.slice(featuredCount, featuredCount + archiveCount);
+  const { archive, featured } = splitFeaturedPosts(posts);
+  const numberById = numberPostsById(posts);
   const recentIdeas = ideas.slice(0, 3);
   const recentHypotheses = hypotheses.slice(0, 3);
   const archivePageCount = Math.max(
     1,
-    Math.ceil(Math.max(0, posts.length - featuredCount) / archiveCount),
+    Math.ceil(archive.length / archiveCount),
   );
   const totalTags = new Set(
     posts.flatMap((post) => post.tags.map((tag) => tag.slug)),
@@ -122,11 +122,11 @@ export function HomeView({
               </span>
             </div>
             <div className="qt-feat-list">
-              {featured.map((post, index) => (
+              {featured.map((post) => (
                 <PostCard
                   item={post}
                   key={post.id}
-                  number={posts.length - index}
+                  number={numberById.get(post.id)}
                 />
               ))}
             </div>
@@ -202,11 +202,11 @@ export function HomeView({
               </span>
             </div>
             <div className="qt-archive-list">
-              {archive.map((post, index) => (
+              {archive.slice(0, archiveCount).map((post) => (
                 <PostListRow
                   item={post}
                   key={post.id}
-                  number={posts.length - featuredCount - index}
+                  number={numberById.get(post.id)}
                 />
               ))}
             </div>

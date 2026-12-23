@@ -5,7 +5,6 @@ import {
 } from "@/lib/content/public-queries";
 import { listPublicHypotheses } from "@/lib/hypotheses/public-queries";
 import {
-  FEATURED_POST_COUNT,
   POSTS_PER_PAGE,
   SITE_DESCRIPTION,
   SITE_TITLE,
@@ -26,7 +25,6 @@ export default async function HomePage() {
     <HomeView
       archiveCount={POSTS_PER_PAGE}
       categoryStats={categoryStats}
-      featuredCount={FEATURED_POST_COUNT}
       hypotheses={hypotheses}
       ideas={ideas}
       posts={posts}

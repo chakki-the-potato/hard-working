@@ -2,6 +2,7 @@ import { ListNavigation } from "@/components/site/list-navigation";
 import { ListPagination } from "@/components/site/list-pagination";
 import { ListSidebar } from "@/components/site/list-sidebar";
 import { PostListRow } from "@/components/site/post-list-row";
+import { numberPostsById } from "@/lib/content/post-numbers";
 import type { PublicContentItem } from "@/lib/content/public-types";
 
 export type ListFilterContext = Readonly<{
@@ -18,6 +19,7 @@ export type ListViewProps = Readonly<{
   title: string;
   description?: string;
   items: readonly PublicContentItem[];
+  numberById?: ReadonlyMap<string, number>;
   currentPage?: number;
   totalPages?: number;
   totalCount?: number;
@@ -47,14 +49,9 @@ export function ListView({
   totalCount = items.length,
   pageHref,
   filterContext,
+  numberById = numberPostsById(filterContext?.allPosts ?? []),
 }: ListViewProps) {
   const latestUpdate = filterContext?.allPosts[0]?.publishedAt ?? items[0]?.publishedAt;
-  const globalNumberById = new Map(
-    filterContext?.allPosts.map((item, index, allItems) => [
-      item.id,
-      allItems.length - index,
-    ]) ?? [],
-  );
 
   return (
     <main>
@@ -105,7 +102,7 @@ export function ListView({
                 item={item}
                 key={item.id}
                 number={
-                  globalNumberById.get(item.id) ??
+                  numberById.get(item.id) ??
                   totalCount - (currentPage - 1) * 12 - index
                 }
                 showVersion={item.kind !== "post"}
