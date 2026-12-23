@@ -4,6 +4,7 @@ import { ArticleView } from "@/components/site/article-view";
 import {
   getPublishedContentByPath,
   getContentNeighbors,
+  listPublishedContent,
   listPublishedPosts,
   listPublicRedirects,
 } from "@/lib/content/public-queries";
@@ -63,6 +64,17 @@ export default async function PostPage({ params }: PostPageProps) {
     )
     .slice(0, 3);
   const neighbors = await getContentNeighbors(post);
+  const parent =
+    (await listPublishedContent()).find(
+      (item) => item.id === post.parentItemId,
+    ) ?? null;
 
-  return <ArticleView item={post} neighbors={neighbors} related={related} />;
+  return (
+    <ArticleView
+      item={post}
+      neighbors={neighbors}
+      parent={parent}
+      related={related}
+    />
+  );
 }

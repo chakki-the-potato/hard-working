@@ -80,3 +80,21 @@ test("article hides HTML comments left in the body", async ({ page }) => {
   await expect(page.locator(".qt-post .prose")).toContainText("SCOPE");
   await expect(page.locator(".qt-post .prose")).not.toContainText("<!--");
 });
+
+test("a project post leads back to its project", async ({ page, request }) => {
+  const projectPath = "/projects/blog-draft-bot";
+  const response = await request.get("/api/search.json");
+  const items = (await response.json()) as readonly { path: string }[];
+  const post = items.find((item) =>
+    item.path.startsWith("/posts/works/blog-draft-bot/"),
+  );
+
+  expect(post).toBeTruthy();
+  await page.goto(post!.path);
+
+  await expect(page.locator(".qt-post-back-top")).toHaveAttribute(
+    "href",
+    projectPath,
+  );
+  expect((await request.get(projectPath)).status()).toBe(200);
+});

@@ -14,6 +14,7 @@ type ArticleViewProps = Readonly<{
   item: PublicContentItem;
   neighbors: PublicContentNeighbors;
   related: readonly PublicContentItem[];
+  parent?: PublicContentItem | null;
   beforeRelated?: ReactNode;
 }>;
 
@@ -37,6 +38,7 @@ export function ArticleView({
   item,
   neighbors,
   related,
+  parent = null,
   beforeRelated,
 }: ArticleViewProps) {
   const parentPath =
@@ -44,15 +46,17 @@ export function ArticleView({
       ? "/ideas"
       : item.kind === "project"
         ? "/projects"
-        : item.parentItemId
-          ? `/projects/${item.path.split("/")[2] ?? ""}`
+        : parent
+          ? parent.path
           : `/posts/category/${item.category?.slug ?? ""}`;
   const parentLabel =
     item.kind === "idea"
       ? "Ideas"
       : item.kind === "project"
         ? "Projects"
-        : item.category?.name ?? "Posts";
+        : parent
+          ? parent.title
+          : item.category?.name ?? "Posts";
   const category = item.category?.name ?? item.kind;
   const subcategory = item.tags[0]?.name;
   const numberLabel =
