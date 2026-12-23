@@ -71,3 +71,12 @@ test("article frame remains readable on mobile", async ({ page, request }) => {
   await expect(page.locator(".qt-post-title")).toBeVisible();
   await expect(page.locator(".qt-post-nav")).toBeVisible();
 });
+
+test("article hides HTML comments left in the body", async ({ page }) => {
+  await page.goto(
+    "/posts/works/idea-capture-bot/idea-bot-decision-scope-guardrail",
+  );
+
+  await expect(page.locator(".qt-post .prose")).toContainText("SCOPE");
+  await expect(page.locator(".qt-post .prose")).not.toContainText("<!--");
+});

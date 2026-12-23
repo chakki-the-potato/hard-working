@@ -41,6 +41,7 @@ export function MarkdownContent({ markdown }: MarkdownContentProps) {
           },
         }}
         remarkPlugins={[remarkGfm]}
+        skipHtml
       >
         {markdown}
       </ReactMarkdown>
