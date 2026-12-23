@@ -44,8 +44,13 @@
     display: none;
   }
 
-  .qt-search-mobile {
+  .qt-search-mobile,
+  .qt-menu-button {
     display: inline-flex;
+  }
+
+  .qt-menu:popover-open {
+    display: grid;
   }
 
   .qt-footer-inner {

@@ -15,17 +15,6 @@ test("login rejects an external return path", async ({ page }) => {
   await expect(page.locator('input[name="returnTo"]')).toHaveValue("/");
 });
 
-test("guest admin action preserves the current path and query", async ({
-  page,
-}) => {
-  await page.goto("/ideas?view=all");
-
-  await expect(page.locator('[data-admin-action="login"]')).toHaveAttribute(
-    "href",
-    "/admin/login?next=%2Fideas%3Fview%3Dall",
-  );
-});
-
 test("legacy post writer routes forward to the inline writer", async ({
   page,
 }) => {

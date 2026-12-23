@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { AdminWriteAction } from "@/components/site/admin-write-action";
+import { SiteMenu } from "@/components/site/site-menu";
 import { SITE_NAME, SITE_TITLE } from "@/lib/site";
 
 const NAVIGATION = [
@@ -14,6 +14,11 @@ const NAVIGATION = [
   { href: "/posts/category/works", label: "Works" },
   { href: "/ideas", label: "Ideas" },
   { href: "/hypotheses", label: "Hypotheses" },
+] as const;
+
+const MENU_ITEMS = [
+  ...NAVIGATION,
+  { href: "/about", label: "소개" },
 ] as const;
 
 export function SiteHeader() {
@@ -102,11 +107,9 @@ export function SiteHeader() {
             소개
           </Link>
 
-          <Suspense
-            fallback={<span aria-hidden="true" className="qt-subscribe" />}
-          >
-            <AdminWriteAction />
-          </Suspense>
+          <AdminWriteAction />
+
+          <SiteMenu items={MENU_ITEMS} pathname={pathname} />
         </div>
       </div>
     </header>

@@ -17,7 +17,6 @@ type AdminStatusResponse = Readonly<{
 
 type AdminStatusContextValue = Readonly<{
   isAdmin: boolean;
-  isResolved: boolean;
 }>;
 
 type AdminStatusProviderProps = Readonly<{
@@ -26,7 +25,6 @@ type AdminStatusProviderProps = Readonly<{
 
 const AdminStatusContext = createContext<AdminStatusContextValue>({
   isAdmin: false,
-  isResolved: false,
 });
 
 function isAdminStatusResponse(value: unknown): value is AdminStatusResponse {
@@ -103,7 +101,6 @@ async function fetchAdminStatus(
 export function AdminStatusProvider({ children }: AdminStatusProviderProps) {
   const [value, setValue] = useState<AdminStatusContextValue>({
     isAdmin: false,
-    isResolved: false,
   });
 
   useEffect(() => {
@@ -111,7 +108,7 @@ export function AdminStatusProvider({ children }: AdminStatusProviderProps) {
 
     fetchAdminStatus(controller.signal)
       .then((status) => {
-        setValue({ isAdmin: status.isAdmin, isResolved: true });
+        setValue({ isAdmin: status.isAdmin });
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
@@ -119,7 +116,6 @@ export function AdminStatusProvider({ children }: AdminStatusProviderProps) {
             operation: "load public admin status",
             message: error instanceof Error ? error.message : "Unknown error",
           });
-          setValue({ isAdmin: false, isResolved: true });
         }
       });
 

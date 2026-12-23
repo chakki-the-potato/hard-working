@@ -27,13 +27,10 @@ test("public shell keeps the legacy desktop structure", async ({ page }) => {
   await expect(page.locator(".qt-page")).toBeVisible();
   await expect(page.locator(".qt-footer")).toBeVisible();
   await expect(page.locator(".qt-footer-social a")).toHaveCount(5);
-  await expect(page.getByRole("link", { name: "관리자 로그인" })).toHaveAttribute(
-    "href",
-    "/admin/login?next=%2F",
-  );
+  await expect(page.locator("[data-admin-action]")).toHaveCount(0);
 });
 
-test("public shell keeps the legacy mobile controls", async ({ page }) => {
+test("mobile visitors reach every section from the menu", async ({ page }) => {
   await mockAdminStatus(page, false);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -42,8 +39,25 @@ test("public shell keeps the legacy mobile controls", async ({ page }) => {
   await expect(page.locator(".qt-nav")).toBeHidden();
   await expect(page.locator(".qt-search")).toBeHidden();
   await expect(page.locator(".qt-search-mobile")).toBeVisible();
-  await expect(page.getByRole("link", { name: "관리자 로그인" })).toBeVisible();
+  await expect(page.locator("[data-admin-action]")).toHaveCount(0);
   await expect(page.locator(".qt-footer")).toBeVisible();
+
+  const menu = page.locator(".qt-menu");
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "메뉴" }).click();
+  await expect(menu.getByRole("link")).toHaveText([
+    "Programming",
+    "Design",
+    "Thinking",
+    "Works",
+    "Ideas",
+    "Hypotheses",
+    "소개",
+  ]);
+
+  await menu.getByRole("link", { name: "Ideas" }).click();
+  await expect(page).toHaveURL(/\/ideas$/);
+  await expect(menu).toBeHidden();
 });
 
 test("authenticated visitors get the homepage write action", async ({
