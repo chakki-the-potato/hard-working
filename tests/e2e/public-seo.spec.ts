@@ -144,6 +144,12 @@ test("404 search action and legacy base redirect remain available", async ({
   expect(redirect.status()).toBe(308);
   expect(redirect.headers().location).toBe("/");
 
-  await page.goto("/posts/public-seo-missing");
-  await expect(page.locator(".qt-404-actions [data-cmdk-trigger]")).toBeVisible();
+  for (const path of ["/posts/public-seo-missing", "/public-seo-missing"]) {
+    const response = await page.goto(path);
+
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.locator(".qt-404-actions [data-cmdk-trigger]"),
+    ).toBeVisible();
+  }
 });
