@@ -82,7 +82,7 @@ export function HomeView({
           </div>
           <span className="qt-hero-mono">╱╱ HARD_WORKING / V.02</span>
           <h1 className="qt-hero-title">
-            세상은 넓고도 넓고
+            세상은 넓고
             <br />내 <span className="qt-hero-accent">자리</span>는 있다.
           </h1>
           <p className="qt-hero-desc">
