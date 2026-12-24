@@ -23,6 +23,7 @@ export default async function AboutPage() {
       <span className="mono-label">// ABOUT</span>
       <h1>이찬희</h1>
       <p className="about-lead">배운 것을 기록하고, 만든 것으로 증명합니다.</p>
+      <p>인턴으로 일하는 학생 개발자입니다. Mac 앱 restage를 만들었습니다.</p>
       <p>
         Hard_Working은 개발 학습 노트, 사이드 프로젝트, 아이디어와 생각을
         한곳에 쌓는 개인 포트폴리오입니다.
