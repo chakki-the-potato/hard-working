@@ -13,6 +13,12 @@ import {
 export const metadata: Metadata = {
   title: { absolute: SITE_TITLE },
   description: SITE_DESCRIPTION,
+  verification: {
+    google: "sSwPzNG-Zokeb-D08hkObyK8vAcd0orx3eptac_4Aeo",
+    other: {
+      "naver-site-verification": "5d15035e60ed6ab9ce44254c8885224929ba3c9c",
+    },
+  },
 };
 
 export default async function HomePage() {

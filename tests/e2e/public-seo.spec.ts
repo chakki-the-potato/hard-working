@@ -133,6 +133,17 @@ test("RSS and sitemap cover all current public output", async ({ request }) => {
   expect(sitemap).toContain("/projects</loc>");
 });
 
+test("home head carries the ownership marks for Google and Naver", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  const head = html.slice(0, html.indexOf("</head>"));
+
+  for (const name of ["google-site-verification", "naver-site-verification"]) {
+    expect(head).toMatch(new RegExp(`<meta name="${name}" content="[^"]+"`));
+  }
+});
+
 test("robots.txt lets crawlers in and names the sitemap", async ({
   request,
 }) => {
